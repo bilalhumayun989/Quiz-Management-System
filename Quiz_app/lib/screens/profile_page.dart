@@ -195,25 +195,31 @@ class ProfilePage extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _ProfileAction(
-                    icon: Icons.edit_outlined,
-                    title: 'Edit profile',
-                    subtitle: 'Update your personal details',
-                    onTap: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => _EditProfileDialog(
-                        profile: profile ?? {},
-                        onSaved: onProfileUpdated,
+                  Material(
+                    color: Colors.transparent,
+                    child: _ProfileAction(
+                      icon: Icons.edit_outlined,
+                      title: 'Edit profile',
+                      subtitle: 'Update your personal details',
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => _EditProfileDialog(
+                          profile: profile ?? {},
+                          onSaved: onProfileUpdated,
+                        ),
                       ),
                     ),
                   ),
                   const Divider(height: 1, indent: 58, endIndent: 16),
-                  _ProfileAction(
-                    icon: Icons.logout_rounded,
-                    title: 'Sign out',
-                    subtitle: 'Sign out of this account',
-                    onTap: onSignOut,
-                    destructive: true,
+                  Material(
+                    color: Colors.transparent,
+                    child: _ProfileAction(
+                      icon: Icons.logout_rounded,
+                      title: 'Sign out',
+                      subtitle: 'Sign out of this account',
+                      onTap: onSignOut,
+                      destructive: true,
+                    ),
                   ),
                 ],
               ),

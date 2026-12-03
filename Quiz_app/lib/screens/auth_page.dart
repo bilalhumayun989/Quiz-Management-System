@@ -99,14 +99,16 @@ class _AuthPageState extends State<AuthPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: violet.withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(16),
+            SizedBox(
+              width: 180,
+              height: 101,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(violet, BlendMode.srcIn),
+                child: Image.asset(
+                  'asserts/examprep_app_favioicon.png',
+                  fit: BoxFit.contain,
+                ),
               ),
-              child: const Icon(Icons.auto_awesome_rounded, color: violet),
             ),
             const SizedBox(height: 23),
             Text(
@@ -121,7 +123,7 @@ class _AuthPageState extends State<AuthPage> {
             Text(
               isLogin
                   ? 'Sign in to pick up where you left off.'
-                  : 'Join QuizApp and start learning your way.',
+                  : 'Join ExamPrep and start learning your way.',
               style: const TextStyle(color: muted, fontSize: 14),
             ),
             const SizedBox(height: 28),
@@ -218,7 +220,7 @@ class _AuthPageState extends State<AuthPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  isLogin ? 'New to QuizApp? ' : 'Already have an account? ',
+                  isLogin ? 'New to ExamPrep? ' : 'Already have an account? ',
                   style: const TextStyle(color: muted),
                 ),
                 TextButton(

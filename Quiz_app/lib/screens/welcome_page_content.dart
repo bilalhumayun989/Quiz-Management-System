@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/brand_lockup.dart';
 import 'auth_page.dart';
 
 class WelcomePageContent extends StatelessWidget {
@@ -27,17 +28,7 @@ class WelcomePageContent extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Container(
-                          width: 39,
-                          height: 39,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF2E3E1),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(Icons.auto_awesome_rounded, color: violet, size: 21),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text('QuizApp', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w800)),
+                        const BrandLockup(),
                         const Spacer(),
                         TextButton(onPressed: () => _openAuth(context, login: true), child: const Text('Log in')),
                         const SizedBox(width: 3),
@@ -75,7 +66,7 @@ class WelcomePageContent extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             const Text(
-                              'QuizApp helps you practice topics with quick question sets. Choose a quiz, answer at your own pace, and review your score and past results.',
+                              'ExamPrep helps you practice topics with quick question sets. Choose a quiz, answer at your own pace, and review your score and past results.',
                               style: TextStyle(color: Color(0xFF75696A), fontSize: 13, height: 1.5),
                             ),
                             const SizedBox(height: 19),
@@ -253,14 +244,7 @@ class WelcomePageScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Container(
-                          width: 39,
-                          height: 39,
-                          decoration: BoxDecoration(color: const Color(0xFFF2E3E1), borderRadius: BorderRadius.circular(14)),
-                          child: const Icon(Icons.auto_awesome_rounded, color: violet, size: 21),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text('QuizApp', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w800)),
+                        const BrandLockup(),
                         const Spacer(),
                         TextButton(onPressed: () => _openAuth(context, login: true), child: const Text('Log in')),
                         const SizedBox(width: 3),
@@ -284,7 +268,7 @@ class WelcomePageScreen extends StatelessWidget {
                           const SizedBox(height: 18),
                           const Text('Learn something\nnew, one quiz at\na time.', style: TextStyle(color: ink, fontSize: 32, height: 1.04, fontWeight: FontWeight.w800, letterSpacing: -.7)),
                           const SizedBox(height: 12),
-                          const Text('QuizApp lets you choose a topic, answer quiz questions, and review your score and previous results.', style: TextStyle(color: Color(0xFF75696A), fontSize: 13, height: 1.5)),
+                          const Text('ExamPrep lets you choose a topic, answer quiz questions, and review your score and previous results.', style: TextStyle(color: Color(0xFF75696A), fontSize: 13, height: 1.5)),
                           const SizedBox(height: 19),
                           const _QuestionPreview(),
                         ]),

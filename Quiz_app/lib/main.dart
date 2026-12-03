@@ -10,7 +10,7 @@ class QuizApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'QuizApp',
+    title: 'ExamPrep',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,

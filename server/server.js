@@ -1,12 +1,13 @@
 const express = require('express');
 const dotenv = require('dotenv');
+dotenv.config();
+
 const { connectDB } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const cors = require('cors');
 const topicRoute = require('./routes/topicRoute')
 const questionRoute = require('./routes/questionRoute');
 const path = require('path');
-dotenv.config();
 const app = express();
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(cors());
@@ -26,4 +27,7 @@ connectDB()
       console.log(`Server running on http://0.0.0.0:${PORT}`);
     });
   })
-  .catch(() => process.exit(1));
+  .catch((error) => {
+    console.error('Could not start the server:', error.message);
+    process.exit(1);
+  });

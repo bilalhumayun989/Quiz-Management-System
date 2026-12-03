@@ -5,7 +5,7 @@ const pool = new Pool({
   host: process.env.PGHOST,
   port: process.env.PGPORT ? Number(process.env.PGPORT) : undefined,
   database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
+  user: process.env.PGUSER || process.env.USER || process.env.USERNAME,
   password: process.env.PGPASSWORD,
   ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });

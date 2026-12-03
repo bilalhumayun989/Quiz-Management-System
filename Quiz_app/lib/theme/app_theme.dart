@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:5000',
+  defaultValue: 'http://187.127.204.45:5005',
 );
 
 const ink = Color(0xFF292426);

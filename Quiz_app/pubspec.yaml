@@ -1,5 +1,5 @@
 name: quiz_app
-description: Mobile app for the QuizApp quiz management system.
+description: Mobile app for the ExamPrep quiz management system.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -19,3 +19,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - asserts/examprep.png
+    - asserts/examprep_app_favioicon.png

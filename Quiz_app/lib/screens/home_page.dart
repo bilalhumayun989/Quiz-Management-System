@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/brand_lockup.dart';
 import '../widgets/common_widgets.dart';
 
 class HomePage extends StatelessWidget {
@@ -31,6 +32,21 @@ class HomePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
+          Row(
+            children: [
+              const BrandLockup(),
+              const Spacer(),
+              IconButton.filledTonal(
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('You are all caught up.')),
+                ),
+                icon: const Icon(Icons.notifications_none_rounded),
+                color: violet,
+                tooltip: 'Notifications',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Container(
@@ -72,14 +88,6 @@ class HomePage extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              IconButton.filledTonal(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('You are all caught up.')),
-                ),
-                icon: const Icon(Icons.notifications_none_rounded),
-                color: violet,
-                tooltip: 'Notifications',
               ),
             ],
           ),
