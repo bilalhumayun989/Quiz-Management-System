@@ -7,6 +7,10 @@ import '../theme/app_theme.dart';
 import 'quiz_page.dart';
 import 'quiz_result_page.dart';
 
+const _previewYellow = Color(0xFFFFD43B);
+const _previewBlue = Color(0xFF83BFFF);
+const _previewPink = Color(0xFFFF85A9);
+
 class TopicPreviewPage extends StatefulWidget {
   const TopicPreviewPage({
     super.key,
@@ -65,60 +69,60 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Your quiz')),
+    backgroundColor: const Color(0xFFFFF8EC),
+    appBar: AppBar(
+      backgroundColor: const Color(0xFFFFF8EC),
+      foregroundColor: ink,
+      title: const Text('Your quiz', style: TextStyle(fontWeight: FontWeight.w900)),
+      centerTitle: false,
+    ),
     body: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 20),
-            const Icon(Icons.auto_awesome_rounded, color: violet, size: 36),
-            const SizedBox(height: 18),
-            Text(
-              widget.topic,
-              style: const TextStyle(
-                color: ink,
-                fontSize: 29,
-                fontWeight: FontWeight.w800,
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(color: _previewYellow, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(16)),
+                    child: const Icon(Icons.auto_awesome_rounded, color: ink, size: 31),
+                  ),
+                  const SizedBox(height: 17),
+                  Text(widget.topic, style: const TextStyle(color: ink, fontSize: 29, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.7)),
+                  const SizedBox(height: 9),
+                  const Text('A fresh multiple-choice quiz, generated just for this topic.', style: TextStyle(color: ink, fontSize: 14, height: 1.45)),
+                  const SizedBox(height: 20),
+                  Row(children: [
+                    Expanded(child: _QuizInfo(icon: Icons.quiz_outlined, text: '10 questions', color: _previewPink)),
+                    const SizedBox(width: 8),
+                    Expanded(child: _QuizInfo(icon: Icons.timer_outlined, text: '2 minutes', color: _previewBlue)),
+                  ]),
+                  if (error != null)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 14),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(color: const Color(0xFFFFD8D8), border: Border.all(color: ink), borderRadius: BorderRadius.circular(10)),
+                      child: Text(error!, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+                    ),
+                ]),
               ),
             ),
-            const SizedBox(height: 9),
-            const Text(
-              'A fresh multiple-choice quiz, generated just for this topic.',
-              style: TextStyle(color: muted, fontSize: 15, height: 1.5),
-            ),
-            const SizedBox(height: 22),
-            const _QuizInfo(icon: Icons.quiz_outlined, text: '10 questions'),
-            const SizedBox(height: 12),
-            const _QuizInfo(icon: Icons.timer_outlined, text: '2 minutes'),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 18),
-                child: Text(
-                  error!,
-                  style: const TextStyle(color: Color(0xFFB42318)),
-                ),
-              ),
-            const Spacer(),
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 44,
               child: FilledButton(
                 onPressed: loading ? null : _startQuiz,
+                style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                 child: loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Generate quiz'),
+                    ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Text('Generate quiz →', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
               ),
             ),
-            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -127,18 +131,18 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
 }
 
 class _QuizInfo extends StatelessWidget {
-  const _QuizInfo({required this.icon, required this.text});
+  const _QuizInfo({required this.icon, required this.text, required this.color});
   final IconData icon;
   final String text;
+  final Color color;
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icon, color: violet, size: 20),
-      const SizedBox(width: 10),
-      Text(
-        text,
-        style: const TextStyle(color: ink, fontWeight: FontWeight.w600),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+        decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.3), borderRadius: BorderRadius.circular(10)),
+        child: Row(children: [
+          Icon(icon, color: ink, size: 17),
+          const SizedBox(width: 6),
+          Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w800))),
+        ]),
+      );
 }

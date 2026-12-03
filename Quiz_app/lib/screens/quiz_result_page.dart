@@ -7,6 +7,11 @@ import '../models/quiz_session_result.dart';
 import '../theme/app_theme.dart';
 import 'quiz_page.dart';
 
+const _resultGreen = Color(0xFF82D98A);
+const _resultPink = Color(0xFFFF85A9);
+const _resultYellow = Color(0xFFFFD43B);
+const _resultBlue = Color(0xFF83BFFF);
+
 class QuizResultPage extends StatefulWidget {
   const QuizResultPage({
     super.key,
@@ -22,6 +27,17 @@ class QuizResultPage extends StatefulWidget {
 class _QuizResultPageState extends State<QuizResultPage> {
   bool saving = false, saved = false;
   String? error;
+  String? displayName;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      final name = prefs.getString('userName')?.trim();
+      if (!mounted || name == null || name.isEmpty) return;
+      setState(() => displayName = name.split(' ').first);
+    });
+  }
 
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
@@ -98,173 +114,160 @@ class _QuizResultPageState extends State<QuizResultPage> {
     }
   }
 
+  void _showReviewAnswers() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _resultGreen,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * .78,
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 13, 10, 8),
+              child: Row(children: [
+                const Expanded(child: Text('Review answers', style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w900))),
+                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: ink)),
+              ]),
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                itemCount: widget.result.questions.length,
+                itemBuilder: (context, index) => _reviewCard(index),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _reviewCard(int index) {
+    final question = widget.result.questions[index];
+    final answer = widget.result.answers[index];
+    final correct = question.isCorrect(answer);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(color: const Color(0xFFFFF8EC), border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(11)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${index + 1}. ${question.question}', style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        if (correct)
+          _AnswerLine(label: 'Correct answer', answer: question.correctAnswerText, color: const Color(0xFF247A37))
+        else ...[
+          _AnswerLine(label: 'Your answer', answer: answer ?? 'Not Attempted', color: const Color(0xFF9B273A)),
+          const SizedBox(height: 3),
+          _AnswerLine(label: 'Correct answer', answer: question.correctAnswerText, color: const Color(0xFF247A37)),
+        ],
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final result = widget.result;
+    final total = result.questions.length;
+    final percentage = total == 0 ? 0 : (result.score * 100 / total).round();
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quiz results'),
-        automaticallyImplyLeading: false,
-      ),
+      backgroundColor: _resultGreen,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.fromLTRB(9, 8, 9, 10),
           children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF5145CD), Color(0xFF8175F3)],
-                ),
-                borderRadius: BorderRadius.circular(23),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'YOUR SCORE',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 11,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    '${result.score} / ${result.questions.length}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 39,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    result.topic,
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                  const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: LinearProgressIndicator(
-                      value: result.score / result.questions.length,
-                      minHeight: 8,
-                      backgroundColor: Colors.white24,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '${result.correctAnswers.length} correct | ${result.wrongAnswers.length} to practice',
-              style: const TextStyle(color: ink, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            ...result.questions.asMap().entries.map((entry) {
-              final answer = result.answers[entry.key];
-              final correct = entry.value.isCorrect(answer);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 9),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: const Color(0xFFECECF2)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.value.question,
-                      style: const TextStyle(
-                        color: ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    if (correct)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: Color(0xFF16845B),
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                style: const TextStyle(fontSize: 12, height: 1.4),
-                                children: [
-                                  const TextSpan(
-                                    text: 'Your answer is correct: ',
-                                    style: TextStyle(
-                                      color: Color(0xFF16845B),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: entry.value.correctAnswerText,
-                                    style: const TextStyle(color: ink),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    else ...[
-                      _AnswerLine(
-                        label: 'Your answer',
-                        answer: answer ?? 'Not Attempted',
-                        color: const Color(0xFFB54745),
-                      ),
-                      const SizedBox(height: 4),
-                      _AnswerLine(
-                        label: 'Correct answer',
-                        answer: entry.value.correctAnswerText,
-                        color: const Color(0xFF16845B),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-            }),
-            if (error != null)
-              Text(error!, style: const TextStyle(color: Color(0xFFB42318))),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 50,
-              child: FilledButton(
+            Row(children: [
+              _ResultIconButton(icon: Icons.close_rounded, onTap: () => Navigator.of(context).popUntil((route) => route.isFirst)),
+              const Spacer(),
+              OutlinedButton.icon(
                 onPressed: saved || saving ? null : _save,
-                child: Text(
-                  saved
-                      ? 'Saved to your progress'
-                      : saving
-                      ? 'Saving...'
-                      : 'Save result',
-                ),
+                style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, side: const BorderSide(color: ink, width: 1), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), visualDensity: VisualDensity.compact),
+                icon: Icon(saved ? Icons.check_rounded : Icons.bookmark_add_outlined, size: 12),
+                label: Text(saved ? 'Saved' : saving ? 'Saving' : 'Save', style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800)),
+              ),
+            ]),
+            const SizedBox(height: 2),
+            Text('Nice work${displayName == null ? '' : ', $displayName'}!', textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 22, height: 1.05, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            Text('You finished the ${result.topic} quiz.', textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 7),
+            Center(
+              child: SizedBox(
+                width: 94,
+                height: 94,
+                child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+                  Container(width: 83, height: 83, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: ink, width: 1.5), boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 3), blurRadius: 0)]), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text('${result.score}/$total', style: const TextStyle(color: ink, fontSize: 22, height: 1, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 3),
+                    const Text('correct', style: TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w700)),
+                  ])),
+                  Positioned(top: 2, right: 2, child: Transform.rotate(angle: .18, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: _resultYellow, border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(6)), child: Text('$percentage%', style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w900))))),
+                ]),
               ),
             ),
-            const SizedBox(height: 7),
-            OutlinedButton(
-              onPressed: saving ? null : _tryMore,
-              child: const Text('Try more questions'),
-            ),
-            const SizedBox(height: 7),
-            TextButton(
-              onPressed: () =>
-                  Navigator.of(context).popUntil((route) => route.isFirst),
-              child: const Text('Back to home'),
-            ),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(child: _ResultStat(value: '${result.correctAnswers.length}', label: 'Correct', icon: Icons.check_circle_outline_rounded, color: _resultGreen)),
+              const SizedBox(width: 5),
+              Expanded(child: _ResultStat(value: '${result.wrongAnswers.length}', label: 'Wrong', icon: Icons.cancel_outlined, color: _resultPink)),
+              const SizedBox(width: 5),
+              Expanded(child: _ResultStat(value: '$percentage%', label: 'Score', icon: Icons.percent_rounded, color: _resultBlue)),
+            ]),
+            if (error != null) ...[
+              const SizedBox(height: 7),
+              Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF8D1B2C), fontSize: 9, fontWeight: FontWeight.w700)),
+            ],
+            const SizedBox(height: 8),
+            SizedBox(height: 33, width: double.infinity, child: FilledButton.icon(onPressed: saving ? null : _tryMore, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), icon: const Icon(Icons.refresh_rounded, size: 12), label: Text(saving ? 'Loading...' : 'Play again', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800)))),
+            const SizedBox(height: 5),
+            SizedBox(height: 33, width: double.infinity, child: OutlinedButton(onPressed: _showReviewAnswers, style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), child: const Text('Review answers', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800)))),
+            Center(child: TextButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: TextButton.styleFrom(foregroundColor: ink, visualDensity: VisualDensity.compact), child: const Text('Back to home', style: TextStyle(fontSize: 8, decoration: TextDecoration.underline, fontWeight: FontWeight.w700)))),
           ],
         ),
       ),
     );
   }
+}
+
+class _ResultIconButton extends StatelessWidget {
+  const _ResultIconButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(width: 25, height: 25, decoration: BoxDecoration(border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(8)), child: Icon(icon, color: ink, size: 15)),
+        ),
+      );
+}
+
+class _ResultStat extends StatelessWidget {
+  const _ResultStat({required this.value, required this.label, required this.icon, required this.color});
+  final String value;
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(9)),
+        child: Row(children: [
+          Icon(icon, color: color, size: 13),
+          const SizedBox(width: 4),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(value, style: const TextStyle(color: ink, fontSize: 10, height: 1, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 2),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+          ])),
+        ]),
+      );
 }
 
 class _AnswerLine extends StatelessWidget {
