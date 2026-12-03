@@ -104,7 +104,7 @@ class _AppShellState extends State<AppShell> {
       HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats),
       TopicListPage(onTopic: openTopic),
       ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData),
-      ProfilePage(signedIn: true, userName: userName, profile: profile, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut),
+      ProfilePage(signedIn: true, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut),
     ];
 
     return Scaffold(
@@ -166,9 +166,13 @@ class _CurvedBottomNavigation extends StatelessWidget {
                               height: 24,
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? (index == 2
-                                        ? const Color(0xFFFF85A9)
-                                        : const Color(0xFFFFD43B))
+                                    ? (index == 1
+                                        ? const Color(0xFF83BFFF)
+                                        : index == 2
+                                            ? const Color(0xFFFF85A9)
+                                            : index == 3
+                                                ? const Color(0xFFC5A3FF)
+                                                : const Color(0xFFFFD43B))
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(14),
                               ),

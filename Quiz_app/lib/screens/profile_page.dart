@@ -9,6 +9,8 @@ class ProfilePage extends StatelessWidget {
     required this.signedIn,
     required this.userName,
     required this.profile,
+    required this.stats,
+    required this.history,
     required this.onProfileUpdated,
     required this.onAuth,
     required this.onSignOut,
@@ -17,14 +19,11 @@ class ProfilePage extends StatelessWidget {
   final bool signedIn;
   final String? userName;
   final Map<String, dynamic>? profile;
+  final Map<String, dynamic>? stats;
+  final List<dynamic> history;
   final Future<void> Function() onProfileUpdated;
   final VoidCallback onAuth;
   final Future<void> Function() onSignOut;
-
-  String _value(String key) {
-    final value = profile?[key]?.toString().trim() ?? '';
-    return value.isEmpty ? 'Not added' : value;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,64 +32,29 @@ class ProfilePage extends StatelessWidget {
     final name = profileName.isNotEmpty
         ? profileName
         : (fallbackName.isNotEmpty ? fallbackName : 'Learner');
-    final profileEmail = profile?['email']?.toString().trim() ?? '';
-    final email = profileEmail.isNotEmpty
-        ? profileEmail
-        : 'Your quiz history and progress stay with your account.';
     final initial = name[0].toUpperCase();
+    final streak = _profileStreak(history);
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(22, 18, 22, 30),
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 22),
         children: [
-          const Text(
-            'Profile',
-            style: TextStyle(color: ink, fontSize: 28, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Your account and learning details.',
-            style: TextStyle(color: muted, fontSize: 14),
-          ),
-          const SizedBox(height: 22),
+          Row(children: [
+            const Expanded(child: Text('Profile', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900))),
+            _ProfileSquareButton(icon: Icons.settings_outlined, onTap: () => _showProfileToast(context, 'Profile settings')),
+          ]),
+          const SizedBox(height: 7),
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFD8757E), Color(0xFFBC5867)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: violet.withValues(alpha: .2),
-                  blurRadius: 20,
-                  offset: const Offset(0, 9),
-                ),
-              ],
+              color: const Color(0xFFC5A3FF),
+              border: Border.all(color: ink, width: 1.5),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                Container(
-                  width: 62,
-                  height: 62,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .2),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withValues(alpha: .45)),
-                  ),
-                  child: Text(
-                    signedIn ? initial : '?',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 15),
+                Transform.rotate(angle: -.08, child: Container(width: 43, height: 43, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFFFD43B), border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(11)), child: Text(signedIn ? initial : '?', style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)))),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,229 +63,171 @@ class ProfilePage extends StatelessWidget {
                         signedIn ? name : 'Your learning profile',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900),
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        signedIn ? email : 'Sign in to save quizzes and track progress.',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: .88),
-                          fontSize: 12,
-                          height: 1.35,
-                        ),
-                      ),
+                      const SizedBox(height: 4),
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(9)), child: Text(signedIn ? 'Quiz explorer' : 'Guest learner', style: const TextStyle(color: Colors.white, fontSize: 6, fontWeight: FontWeight.w700))),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 26),
-          const _SectionLabel('ACCOUNT DETAILS'),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(child: _ProfileStat(value: '${stats?['totalQuizzes'] ?? 0}', label: 'Quizzes', color: const Color(0xFF83BFFF))),
+            const SizedBox(width: 5),
+            Expanded(child: _ProfileStat(value: '${stats?['avgScore'] ?? 0}%', label: 'Average', color: const Color(0xFFFF85A9))),
+            const SizedBox(width: 5),
+            Expanded(child: _ProfileStat(value: '$streak', label: 'Day streak', color: const Color(0xFFFFA15C))),
+          ]),
+          const SizedBox(height: 8),
           Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFECE6E5)),
-            ),
-            child: signedIn
-                ? Column(
-                    children: [
-                      _ProfileDetail(
-                        icon: Icons.alternate_email_rounded,
-                        label: 'Email',
-                        value: email,
-                      ),
-                      const Divider(height: 1, indent: 58, endIndent: 16),
-                      _ProfileDetail(
-                        icon: Icons.phone_outlined,
-                        label: 'Phone',
-                        value: _value('phone'),
-                      ),
-                      const Divider(height: 1, indent: 58, endIndent: 16),
-                      _ProfileDetail(
-                        icon: Icons.location_on_outlined,
-                        label: 'Location',
-                        value: _value('location'),
-                      ),
-                    ],
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Keep your progress in one place',
-                          style: TextStyle(
-                            color: ink,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        const Text(
-                          'Sign in to save quiz results and pick up where you left off.',
-                          style: TextStyle(color: muted, height: 1.4),
-                        ),
-                        const SizedBox(height: 14),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: onAuth,
-                            child: const Text('Sign in or create account'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(10)),
+            child: Column(children: [
+              _ProfileAction(icon: Icons.edit_outlined, title: 'Edit profile', color: const Color(0xFFFFD43B), onTap: () => showDialog<void>(context: context, builder: (_) => _EditProfileDialog(profile: profile ?? {}, onSaved: onProfileUpdated))),
+              const Divider(height: 1, indent: 34, endIndent: 7),
+              _ProfileAction(icon: Icons.notifications_none_rounded, title: 'Notifications', color: const Color(0xFF82D98A), onTap: () => _showProfileToast(context, 'You are all caught up.')),
+              const Divider(height: 1, indent: 34, endIndent: 7),
+              _ProfileAction(icon: Icons.help_outline_rounded, title: 'Help & support', color: const Color(0xFFFF85A9), onTap: () => _showHelp(context)),
+            ]),
           ),
-          if (signedIn) ...[
-            const SizedBox(height: 26),
-            const _SectionLabel('SETTINGS'),
-            const SizedBox(height: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFECE6E5)),
-              ),
-              child: Column(
-                children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: _ProfileAction(
-                      icon: Icons.edit_outlined,
-                      title: 'Edit profile',
-                      subtitle: 'Update your personal details',
-                      onTap: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => _EditProfileDialog(
-                          profile: profile ?? {},
-                          onSaved: onProfileUpdated,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Divider(height: 1, indent: 58, endIndent: 16),
-                  Material(
-                    color: Colors.transparent,
-                    child: _ProfileAction(
-                      icon: Icons.logout_rounded,
-                      title: 'Sign out',
-                      subtitle: 'Sign out of this account',
-                      onTap: onSignOut,
-                      destructive: true,
-                    ),
-                  ),
-                ],
-              ),
+          const SizedBox(height: 7),
+          SizedBox(
+            height: 29,
+            child: OutlinedButton.icon(
+              onPressed: signedIn ? onSignOut : onAuth,
+              style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFFDB3D4B), side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), padding: const EdgeInsets.symmetric(vertical: 3)),
+              icon: Icon(signedIn ? Icons.logout_rounded : Icons.login_rounded, size: 11),
+              label: Text(signedIn ? 'Log out' : 'Sign in', style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800)),
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _ProfileDetail extends StatelessWidget {
-  const _ProfileDetail({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        child: Row(
-          children: [
-            Icon(icon, color: violet, size: 20),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: const TextStyle(color: muted, fontSize: 11)),
-                  const SizedBox(height: 3),
-                  Text(
-                    value,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: ink,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Text(
-        title,
-        style: const TextStyle(
-          color: muted,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.1,
-        ),
-      );
-}
-
 class _ProfileAction extends StatelessWidget {
   const _ProfileAction({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    required this.color,
     required this.onTap,
-    this.destructive = false,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final Color color;
   final VoidCallback onTap;
-  final bool destructive;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        onTap: onTap,
-        leading: Icon(
-          icon,
-          color: destructive ? const Color(0xFFB85460) : violet,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: destructive ? const Color(0xFFB85460) : ink,
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 30,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(children: [
+                Container(width: 17, height: 17, decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(5)), child: Icon(icon, color: ink, size: 11)),
+                const SizedBox(width: 6),
+                Text(title, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w700)),
+                const Spacer(),
+                const Icon(Icons.chevron_right_rounded, color: ink, size: 13),
+              ]),
+            ),
           ),
         ),
-        subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 12)),
-        trailing: const Icon(Icons.chevron_right_rounded, color: muted),
       );
+}
+
+class _ProfileSquareButton extends StatelessWidget {
+  const _ProfileSquareButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(width: 25, height: 25, decoration: BoxDecoration(border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(8)), child: Icon(icon, color: ink, size: 14)),
+        ),
+      );
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat({required this.value, required this.label, required this.color});
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(9)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(value, style: const TextStyle(color: ink, fontSize: 12, height: 1, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 3),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+        ]),
+      );
+}
+
+int _profileStreak(List<dynamic> history) {
+  final days = history.map((item) {
+    final row = Map<String, dynamic>.from(item as Map);
+    final date = DateTime.tryParse(row['createdAt']?.toString() ?? '')?.toLocal();
+    return date == null ? null : DateTime(date.year, date.month, date.day);
+  }).whereType<DateTime>().toSet();
+  final now = DateTime.now();
+  var day = DateTime(now.year, now.month, now.day);
+  if (!days.contains(day)) day = day.subtract(const Duration(days: 1));
+  if (!days.contains(day)) return 0;
+  var streak = 0;
+  while (days.contains(day)) {
+    streak++;
+    day = day.subtract(const Duration(days: 1));
+  }
+  return streak;
+}
+
+void _showProfileToast(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    content: Text(message, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+    backgroundColor: ink,
+    behavior: SnackBarBehavior.floating,
+    margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Color(0xFFFFD43B), width: 1)),
+  ));
+}
+
+void _showHelp(BuildContext context) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: const Color(0xFFFFF8EC),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: ink, width: 1.4)),
+      title: const Row(children: [
+        Icon(Icons.help_outline_rounded, color: Color(0xFFFF85A9), size: 20),
+        SizedBox(width: 7),
+        Text('Help & support', style: TextStyle(color: ink, fontWeight: FontWeight.w900)),
+      ]),
+      content: const Text('Choose a topic to generate a quiz. You can review saved results from the Progress page.', style: TextStyle(color: ink, height: 1.4)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          style: TextButton.styleFrom(backgroundColor: const Color(0xFFFFD43B), foregroundColor: ink, side: const BorderSide(color: ink), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+          child: const Text('Got it', style: TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ],
+    ),
+  );
 }
 
 class _EditProfileDialog extends StatefulWidget {
