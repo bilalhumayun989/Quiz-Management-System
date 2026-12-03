@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,8 +117,9 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-class _CurvedBottomNavigation extends StatefulWidget {
+class _CurvedBottomNavigation extends StatelessWidget {
   const _CurvedBottomNavigation({
+    super.key,
     required this.selectedIndex,
     required this.onSelected,
   });
@@ -128,210 +127,68 @@ class _CurvedBottomNavigation extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  @override
-  State<_CurvedBottomNavigation> createState() =>
-      _CurvedBottomNavigationState();
-}
-
-class _CurvedBottomNavigationState extends State<_CurvedBottomNavigation>
-    with SingleTickerProviderStateMixin {
-  static const double _iconSideInset = 18;
-
-  late final AnimationController _controller;
-  late final CurvedAnimation _curve;
-  late Tween<double> _positionTween;
-  late Animation<double> _tabPosition;
-
   static const _items = [
-    (icon: Icons.home_outlined, active: Icons.home_rounded),
-    (icon: Icons.explore_outlined, active: Icons.explore_rounded),
-    (icon: Icons.bar_chart_rounded, active: Icons.bar_chart_rounded),
-    (icon: Icons.person_outline_rounded, active: Icons.person_rounded),
+    (icon: Icons.home_rounded, label: 'Home'),
+    (icon: Icons.explore_outlined, label: 'Explore'),
+    (icon: Icons.bar_chart_rounded, label: 'Progress'),
+    (icon: Icons.person_outline_rounded, label: 'Profile'),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 360),
-    );
-    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubicEmphasized);
-    _positionTween = Tween<double>(
-      begin: widget.selectedIndex.toDouble(),
-      end: widget.selectedIndex.toDouble(),
-    );
-    _tabPosition = _positionTween.animate(_curve);
-  }
-
-  @override
-  void didUpdateWidget(covariant _CurvedBottomNavigation oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex != widget.selectedIndex) {
-      _positionTween = Tween<double>(
-        begin: _tabPosition.value,
-        end: widget.selectedIndex.toDouble(),
-      );
-      _tabPosition = _positionTween.animate(_curve);
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _curve.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final cellWidth =
-                  (constraints.maxWidth - _iconSideInset * 2) / _items.length;
-              return AnimatedBuilder(
-                animation: _tabPosition,
-                builder: (context, _) {
-                  final animatedIndex = _tabPosition.value;
-                  final centerX =
-                      _iconSideInset + (animatedIndex + .5) * cellWidth;
-                  return SizedBox(
-                    height: 51,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _CurvedNavBarPainter(notchCenter: centerX),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: _iconSideInset,
+        child: SizedBox(
+          height: 46,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Container(
+                  height: 35,
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111111),
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Row(
+                    children: List.generate(_items.length, (index) {
+                      final item = _items[index];
+                      final selected = index == selectedIndex;
+                      return Expanded(
+                        child: InkWell(
+                          onTap: () => onSelected(index),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Center(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: selected ? 51 : 34,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: selected ? const Color(0xFFFFD43B) : Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
-                                children: List.generate(
-                                  _items.length,
-                                  (index) {
-                                    final item = _items[index];
-                                    final selected = index == widget.selectedIndex;
-                                    return Expanded(
-                                      child: InkWell(
-                                        onTap: () => widget.onSelected(index),
-                                        borderRadius: BorderRadius.circular(24),
-                                        child: SizedBox(
-                                          height: 51,
-                                          child: AnimatedSlide(
-                                            offset: selected
-                                                ? const Offset(0, -9 / 51)
-                                                : Offset.zero,
-                                            duration: const Duration(milliseconds: 220),
-                                            curve: Curves.easeOutCubic,
-                                            child: Center(
-                                              child: AnimatedContainer(
-                                                duration: const Duration(milliseconds: 220),
-                                                curve: Curves.easeOut,
-                                                width: 40,
-                                                height: 40,
-                                                decoration: BoxDecoration(
-                                                  color: selected
-                                                      ? const Color(0xFFFFF0F1)
-                                                      : Colors.transparent,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Center(
-                                                  child: AnimatedSwitcher(
-                                                    duration: const Duration(milliseconds: 160),
-                                                    transitionBuilder: (child, animation) =>
-                                                        FadeTransition(
-                                                      opacity: animation,
-                                                      child: child,
-                                                    ),
-                                                    child: Icon(
-                                                      selected ? item.active : item.icon,
-                                                      key: ValueKey('$index-$selected'),
-                                                      color: selected ? violet : muted,
-                                                      size: 30,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(item.icon, size: 13, color: selected ? Colors.black : Colors.white),
+                                  if (selected) ...[
+                                    const SizedBox(width: 3),
+                                    Text(item.label, style: const TextStyle(color: Colors.black, fontSize: 7, fontWeight: FontWeight.w800)),
+                                  ],
+                                ],
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
-}
-
-class _CurvedNavBarPainter extends CustomPainter {
-  const _CurvedNavBarPainter({required this.notchCenter});
-
-  final double notchCenter;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const cornerRadius = 10.0;
-    const notchHalfWidth = 37.5;
-    const notchDepth = 37.0;
-    final center = notchCenter
-        .clamp(cornerRadius, size.width - cornerRadius)
-        .toDouble();
-    // The inset icon row leaves room for the same full notch at both ends.
-    final leftWidth = math.min(notchHalfWidth, center - cornerRadius);
-    final rightWidth = math.min(notchHalfWidth, size.width - cornerRadius - center);
-
-    final bar = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(cornerRadius),
-        ),
-      );
-    final notch = Path()
-      ..moveTo(center - leftWidth, 0)
-      ..cubicTo(
-        center - leftWidth * .42, 0,
-        center - leftWidth * .68, notchDepth,
-        center, notchDepth,
-      )
-      ..cubicTo(
-        center + rightWidth * .68, notchDepth,
-        center + rightWidth * .42, 0,
-        center + rightWidth, 0,
-      )
-      ..lineTo(center - leftWidth, 0)
-      ..close();
-    final path = Path.combine(PathOperation.difference, bar, notch);
-
-    canvas.drawShadow(path, ink.withValues(alpha: .13), 10, true);
-    canvas.drawPath(path, Paint()..color = Colors.white);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = const Color(0xFFF0E9E8)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _CurvedNavBarPainter oldDelegate) =>
-      oldDelegate.notchCenter != notchCenter;
 }

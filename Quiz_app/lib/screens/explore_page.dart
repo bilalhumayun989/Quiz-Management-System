@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
-class TopicListPage extends StatefulWidget {
-  const TopicListPage({super.key, required this.onTopic});
+export 'explore_page_design.dart';
+
+class LegacyTopicListPage extends StatefulWidget {
+  const LegacyTopicListPage({super.key, required this.onTopic});
   final ValueChanged<String> onTopic;
 
   @override
-  State<TopicListPage> createState() => _TopicListPageState();
+  State<LegacyTopicListPage> createState() => _TopicListPageState();
 }
 
-class _TopicListPageState extends State<TopicListPage> {
+class _TopicListPageState extends State<LegacyTopicListPage> {
   final search = TextEditingController();
   final customTopic = TextEditingController();
   String query = '';
