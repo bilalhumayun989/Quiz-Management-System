@@ -6,15 +6,17 @@ import '../models/quiz_question.dart';
 import '../models/quiz_session_result.dart';
 import '../theme/app_theme.dart';
 
-class QuizTakingPage extends StatefulWidget {
-  const QuizTakingPage({super.key, required this.topic, required this.questions});
+export 'quiz_page_design.dart';
+
+class LegacyQuizTakingPage extends StatefulWidget {
+  const LegacyQuizTakingPage({super.key, required this.topic, required this.questions});
   final String topic;
   final List<QuizQuestion> questions;
   @override
-  State<QuizTakingPage> createState() => _QuizTakingPageState();
+  State<LegacyQuizTakingPage> createState() => _QuizTakingPageState();
 }
 
-class _QuizTakingPageState extends State<QuizTakingPage> {
+class _QuizTakingPageState extends State<LegacyQuizTakingPage> {
   final Map<int, String> answers = {};
   Timer? timer;
   int secondsLeft = 120;
