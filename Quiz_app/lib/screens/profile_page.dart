@@ -286,23 +286,35 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Edit profile'),
+        backgroundColor: const Color(0xFFFFF8EC),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: ink, width: 1.4),
+        ),
+        title: const Row(children: [
+          Icon(Icons.edit_outlined, color: Color(0xFFB48AFF), size: 20),
+          SizedBox(width: 7),
+          Text('Edit profile', style: TextStyle(color: ink, fontWeight: FontWeight.w900)),
+        ]),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: _profileInputDecoration('Name'),
               ),
+              const SizedBox(height: 9),
               TextField(
                 controller: phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone'),
+                decoration: _profileInputDecoration('Phone'),
               ),
+              const SizedBox(height: 9),
               TextField(
                 controller: location,
-                decoration: const InputDecoration(labelText: 'Location'),
+                decoration: _profileInputDecoration('Location'),
               ),
               if (error != null)
                 Padding(
@@ -318,12 +330,40 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
         actions: [
           TextButton(
             onPressed: saving ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            style: TextButton.styleFrom(
+              foregroundColor: ink,
+              side: const BorderSide(color: ink, width: 1),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
           FilledButton(
             onPressed: saving ? null : save,
-            child: Text(saving ? 'Saving...' : 'Save'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFFFD43B),
+              foregroundColor: ink,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(saving ? 'Saving...' : 'Save', style: const TextStyle(fontWeight: FontWeight.w900)),
           ),
         ],
       );
 }
+
+InputDecoration _profileInputDecoration(String label) => InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
+      floatingLabelStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w800),
+      isDense: true,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: ink, width: .9),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: Color(0xFFB48AFF), width: 1.5),
+      ),
+    );
