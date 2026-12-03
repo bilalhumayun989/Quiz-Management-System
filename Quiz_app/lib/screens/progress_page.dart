@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
-class ProgressPage extends StatelessWidget {
-  const ProgressPage({
+export 'progress_page_design.dart';
+
+class LegacyProgressPage extends StatelessWidget {
+  const LegacyProgressPage({
     super.key,
     required this.signedIn,
     required this.stats,

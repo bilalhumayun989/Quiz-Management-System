@@ -165,7 +165,11 @@ class _CurvedBottomNavigation extends StatelessWidget {
                               width: selected ? 51 : 34,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: selected ? const Color(0xFFFFD43B) : Colors.transparent,
+                                color: selected
+                                    ? (index == 2
+                                        ? const Color(0xFFFF85A9)
+                                        : const Color(0xFFFFD43B))
+                                    : Colors.transparent,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
