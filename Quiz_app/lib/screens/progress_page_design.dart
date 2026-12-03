@@ -38,7 +38,7 @@ class ProgressPage extends StatelessWidget {
               Expanded(child: _SummaryStat(value: '${stats?['avgScore'] ?? 0}%', label: 'average score', color: _statPink)),
             ]),
             const SizedBox(height: 8),
-            _WeeklyActivity(counts: week),
+            _WeeklyActivity(counts: week, selectedDay: DateTime.now().weekday - 1),
             const SizedBox(height: 10),
             const Text('Recent', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
             const SizedBox(height: 5),
@@ -111,8 +111,9 @@ class _SummaryStat extends StatelessWidget {
 }
 
 class _WeeklyActivity extends StatelessWidget {
-  const _WeeklyActivity({required this.counts});
+  const _WeeklyActivity({required this.counts, required this.selectedDay});
   final List<int> counts;
+  final int selectedDay;
 
   @override
   Widget build(BuildContext context) {
@@ -129,10 +130,12 @@ class _WeeklyActivity extends StatelessWidget {
         ]),
         const SizedBox(height: 5),
         SizedBox(
-          height: 63,
+          height: 76,
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: List.generate(7, (index) {
             final count = counts[index];
-            final barHeight = count == 0 ? 6.0 : 11.0 + (maxCount == 0 ? 0 : count / maxCount * 22);
+            final isFuture = index > selectedDay;
+            final isToday = index == selectedDay;
+            final barHeight = count == 0 ? 6.0 : 11.0 + (maxCount == 0 ? 0 : count / maxCount * 25);
             return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
               Expanded(
                 child: Container(
@@ -140,32 +143,59 @@ class _WeeklyActivity extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 1),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF8EC),
-                    border: Border.all(
-                      color: const Color(0xFF9F9690),
-                      width: .7,
-                    ),
+                    border: isFuture ? null : Border.all(color: const Color(0xFF9F9690), width: .7),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      height: barHeight,
-                      decoration: BoxDecoration(
-                        color: count > 0 ? _chartYellow : Colors.transparent,
-                        borderRadius: BorderRadius.circular(4),
+                  child: CustomPaint(
+                    foregroundPainter: isFuture ? const _DashedBarBorderPainter() : null,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        height: barHeight,
+                        decoration: BoxDecoration(
+                          color: count > 0 || isToday ? _chartYellow : Colors.transparent,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 3),
-              Text(days[index], style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+              if (isToday)
+                Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(6)), child: Text(days[index], style: const TextStyle(color: Colors.white, fontSize: 5, fontWeight: FontWeight.w800)))
+              else
+                Text(days[index], style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
             ])));
           })),
         ),
       ]),
     );
   }
+}
+
+class _DashedBarBorderPainter extends CustomPainter {
+  const _DashedBarBorderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5)));
+    final paint = Paint()
+      ..color = const Color(0xFF9F9690)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = (distance + 3.0).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += 5.0;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBarBorderPainter oldDelegate) => false;
 }
 
 class _RecentQuizCard extends StatelessWidget {
