@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/quiz_api.dart';
 import '../theme/app_theme.dart';
+import '../widgets/brand_lockup.dart';
 import '../widgets/common_widgets.dart';
 
 class AuthPage extends StatefulWidget {
@@ -87,7 +88,12 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFFFFF8EC),
     appBar: AppBar(
+      backgroundColor: const Color(0xFFFFF8EC),
+      foregroundColor: ink,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       leading: IconButton(
         onPressed: () => Navigator.pop(context),
         icon: const Icon(Icons.arrow_back_rounded),
@@ -95,24 +101,18 @@ class _AuthPageState extends State<AuthPage> {
     ),
     body: SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-        child: Column(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(16)),
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: SizedBox(
-                width: 180,
-                height: 101,
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(violet, BlendMode.srcIn),
-                  child: Image.asset(
-                    'asserts/examprep_app_favioicon.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 23),
+            const BrandLockup(),
+            const SizedBox(height: 20),
             Text(
               isLogin ? 'Welcome back' : 'Create your account',
               style: const TextStyle(
@@ -128,7 +128,7 @@ class _AuthPageState extends State<AuthPage> {
                   : 'Join ExamPrep and start learning your way.',
               style: const TextStyle(color: muted, fontSize: 14),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
             if (!isLogin) ...[
               AuthField(
                 label: 'Name',
@@ -158,7 +158,7 @@ class _AuthPageState extends State<AuthPage> {
                   showPassword
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
-                  color: muted,
+                  color: ink,
                   size: 20,
                 ),
               ),
@@ -173,20 +173,20 @@ class _AuthPageState extends State<AuthPage> {
               ),
             const SizedBox(height: 15),
             if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  error!,
-                  style: const TextStyle(color: Color(0xFFB42318)),
-                ),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(color: const Color(0xFFFFD8D8), border: Border.all(color: ink), borderRadius: BorderRadius.circular(8)),
+                child: Text(error!, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
             if (success != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  success!,
-                  style: const TextStyle(color: Color(0xFF16845B)),
-                ),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink), borderRadius: BorderRadius.circular(8)),
+                child: Text(success!, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
             SizedBox(
               width: double.infinity,
@@ -194,9 +194,10 @@ class _AuthPageState extends State<AuthPage> {
               child: FilledButton(
                 onPressed: loading ? null : _submit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: violet,
+                  backgroundColor: ink,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: loading
@@ -227,6 +228,7 @@ class _AuthPageState extends State<AuthPage> {
                 ),
                 TextButton(
                   onPressed: () => setState(() => isLogin = !isLogin),
+                  style: TextButton.styleFrom(foregroundColor: ink),
                   child: Text(
                     isLogin ? 'Create account' : 'Sign in',
                     style: const TextStyle(fontWeight: FontWeight.w700),
@@ -236,6 +238,9 @@ class _AuthPageState extends State<AuthPage> {
             ),
           ],
         ),
+            ),
+          ),
+          ),
       ),
     ),
   );
