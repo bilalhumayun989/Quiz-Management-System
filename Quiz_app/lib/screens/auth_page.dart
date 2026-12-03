@@ -99,14 +99,16 @@ class _AuthPageState extends State<AuthPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 180,
-              height: 101,
-              child: ColorFiltered(
-                colorFilter: const ColorFilter.mode(violet, BlendMode.srcIn),
-                child: Image.asset(
-                  'asserts/examprep_app_favioicon.png',
-                  fit: BoxFit.contain,
+            Center(
+              child: SizedBox(
+                width: 180,
+                height: 101,
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.mode(violet, BlendMode.srcIn),
+                  child: Image.asset(
+                    'asserts/examprep_app_favioicon.png',
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),
