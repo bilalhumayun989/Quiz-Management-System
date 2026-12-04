@@ -241,32 +241,85 @@ class _HistorySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final correct = result['correctAnswers'] as List? ?? const [];
     final wrong = result['wrongAnswers'] as List? ?? const [];
+    final total = result['totalQuestions'] ?? 0;
     return SizedBox(
-      height: MediaQuery.sizeOf(context).height * .78,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
-        Text(result['topic']?.toString() ?? 'Quiz', style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 3),
-        Text('Score ${result['score'] ?? 0} of ${result['totalQuestions'] ?? 0}', style: const TextStyle(color: muted, fontSize: 10)),
-        const SizedBox(height: 12),
-        const Text('Correct answers', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w900)),
-        ..._answerRows(correct, true),
-        const SizedBox(height: 12),
-        const Text('Answers to practice', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w900)),
-        ..._answerRows(wrong, false),
+      height: MediaQuery.sizeOf(context).height * .94,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(result['topic']?.toString() ?? 'Quiz', style: const TextStyle(color: ink, fontSize: 23, height: 1.15, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 5),
+              Text('Score ${result['score'] ?? 0} of $total', style: const TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w700)),
+            ])),
+            IconButton(
+              tooltip: 'Close review',
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close_rounded, color: ink, size: 25),
+              style: IconButton.styleFrom(backgroundColor: Colors.white, side: const BorderSide(color: ink, width: 1.2), fixedSize: const Size(42, 42)),
+            ),
+          ]),
+        ),
+        const Divider(height: 1, color: ink),
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 26), children: [
+          _HistorySectionTitle(title: 'Correct answers', count: correct.length, color: _statBlue),
+          ..._answerRows(correct, true),
+          const SizedBox(height: 20),
+          _HistorySectionTitle(title: 'Answers to practice', count: wrong.length, color: _statPink),
+          ..._answerRows(wrong, false),
+        ])),
       ]),
     );
   }
 }
 
+class _HistorySectionTitle extends StatelessWidget {
+  const _HistorySectionTitle({required this.title, required this.count, required this.color});
+  final String title;
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Row(children: [
+          Expanded(child: Text(title, style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: .9), borderRadius: BorderRadius.circular(20)), child: Text('$count', style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900))),
+        ]),
+      );
+}
+
 List<Widget> _answerRows(List<dynamic> answers, bool correct) => answers.map((raw) {
       final row = Map<String, dynamic>.from(raw as Map);
-      return Container(margin: const EdgeInsets.only(top: 6), padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(8)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(row['question']?.toString() ?? 'Question', style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 3),
-        Text('Your answer: ${row['userAnswer'] ?? 'Not attempted'}', style: TextStyle(color: correct ? const Color(0xFF247A37) : const Color(0xFF9B273A), fontSize: 12)),
-        if (!correct) Text('Correct answer: ${row['correctAnswer'] ?? ''}', style: const TextStyle(color: Color(0xFF247A37), fontSize: 12)),
+      final userAnswer = row['userAnswerText']?.toString() ?? row['userAnswer']?.toString() ?? 'Not attempted';
+      final correctAnswer = row['correctAnswerText']?.toString() ?? row['correctAnswer']?.toString() ?? '';
+      return Container(margin: const EdgeInsets.only(top: 11), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.1), borderRadius: BorderRadius.circular(13)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(row['question']?.toString() ?? 'Question', style: const TextStyle(color: ink, fontSize: 17, height: 1.3, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        _HistoryAnswerLine(label: correct ? 'Your answer is correct' : 'Your answer', value: userAnswer, color: correct ? const Color(0xFF247A37) : const Color(0xFF9B273A)),
+        if (!correct) ...[
+          const SizedBox(height: 8),
+          _HistoryAnswerLine(label: 'Correct answer', value: correctAnswer, color: const Color(0xFF247A37)),
+        ],
       ]));
     }).toList();
+
+class _HistoryAnswerLine extends StatelessWidget {
+  const _HistoryAnswerLine({required this.label, required this.value, required this.color});
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(TextSpan(
+        style: const TextStyle(color: ink, fontSize: 15, height: 1.4),
+        children: [
+          TextSpan(text: '$label: ', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+          TextSpan(text: value),
+        ],
+      ));
+}
 
 DateTime? _quizDate(dynamic item) {
   final row = Map<String, dynamic>.from(item as Map);
@@ -309,3 +362,4 @@ String _shortDate(dynamic raw) {
   if (date.year == now.year && date.month == now.month && date.day == now.day) return 'Today';
   return '${date.month}/${date.day}';
 }
+

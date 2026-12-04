@@ -85,7 +85,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 0),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Row(children: [
                 _SmallIconButton(icon: Icons.close_rounded, onTap: () => Navigator.of(context).maybePop()),
                 const SizedBox(width: 6),
@@ -93,7 +93,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      minHeight: 9,
+                      minHeight: 12,
                       value: (questionIndex + 1) / total,
                       color: _quizYellow,
                       backgroundColor: Colors.white,
@@ -102,13 +102,13 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text('${questionIndex + 1}/$total', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+                Text('${questionIndex + 1}/$total', style: const TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900)),
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Row(children: [
-                _InfoPill(icon: Icons.sell_outlined, text: widget.topic),
+                Expanded(child: _InfoPill(icon: Icons.sell_outlined, text: widget.topic)),
                 const SizedBox(width: 6),
                 _InfoPill(icon: Icons.timer_outlined, text: '${secondsLeft ~/ 60}:${(secondsLeft % 60).toString().padLeft(2, '0')}'),
               ]),
@@ -119,15 +119,15 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
                 child: Column(children: [
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(color: _quizPink, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(11)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('QUESTION ${questionIndex + 1} OF $total', style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .4)),
-                      const SizedBox(height: 4),
-                      Text(question.question, style: const TextStyle(color: ink, fontSize: 14, height: 1.12, fontWeight: FontWeight.w900)),
+                      Text('QUESTION ${questionIndex + 1} OF $total', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                      const SizedBox(height: 7),
+                      Text(question.question, style: const TextStyle(color: ink, fontSize: 19, height: 1.2, fontWeight: FontWeight.w900)),
                     ]),
                   ),
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 12),
                   for (var i = 0; i < question.options.length; i++) ...[
                     _AnswerOption(
                       label: String.fromCharCode(65 + i),
@@ -140,21 +140,21 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
                         setState(() => answers[questionIndex] = question.options[i]);
                       },
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 9),
                   ],
                   if (checkedAnswer)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(answerIsCorrect ? 'Correct!' : 'Not quite. The correct answer is ${question.correctAnswerDisplay}.', style: TextStyle(color: answerIsCorrect ? const Color(0xFF247A37) : const Color(0xFF9B273A), fontSize: 13, fontWeight: FontWeight.w800)),
+                      child: Text(answerIsCorrect ? 'Correct!' : 'Not quite. The correct answer is ${question.correctAnswerDisplay}.', style: TextStyle(color: answerIsCorrect ? const Color(0xFF247A37) : const Color(0xFF9B273A), fontSize: 15, fontWeight: FontWeight.w800)),
                     ),
                 ]),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 5, 10, 8),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               child: SizedBox(
                 width: double.infinity,
-                height: 38,
+                height: 52,
                 child: FilledButton(
                   onPressed: selectedAnswer == null ? null : _advance,
                   style: FilledButton.styleFrom(
@@ -165,7 +165,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
                   ),
                   child: Text(
                     checkedAnswer ? (questionIndex == total - 1 ? 'See results →' : 'Next question →') : 'Check answer →',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
@@ -189,7 +189,7 @@ class _SmallIconButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(7),
-          child: Container(width: 25, height: 25, decoration: BoxDecoration(border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(7)), child: Icon(icon, color: ink, size: 15)),
+          child: Container(width: 38, height: 38, decoration: BoxDecoration(border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(9)), child: Icon(icon, color: ink, size: 22)),
         ),
       );
 }
@@ -201,12 +201,12 @@ class _InfoPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
         decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: .9), borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 9, color: ink),
-          const SizedBox(width: 3),
-          Text(text, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+          Icon(icon, size: 17, color: ink),
+          const SizedBox(width: 6),
+          Text(text, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -231,14 +231,14 @@ class _AnswerOption extends StatelessWidget {
         borderRadius: BorderRadius.circular(9),
         child: Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 32),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
           decoration: BoxDecoration(border: Border.all(color: ink, width: selected ? 1.5 : 1), borderRadius: BorderRadius.circular(9)),
           child: Row(children: [
-            Container(width: 22, height: 22, alignment: Alignment.center, decoration: BoxDecoration(color: selected ? ink : const Color(0xFFFFF8EC), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(5)), child: Text(label, style: TextStyle(color: selected ? Colors.white : ink, fontSize: 11, fontWeight: FontWeight.w800))),
-            const SizedBox(width: 7),
-            Expanded(child: Text(text, style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w600))),
-            if (checked && correct) const Icon(Icons.check_rounded, color: Color(0xFF247A37), size: 14),
+            Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(color: selected ? ink : const Color(0xFFFFF8EC), border: Border.all(color: ink, width: .9), borderRadius: BorderRadius.circular(6)), child: Text(label, style: TextStyle(color: selected ? Colors.white : ink, fontSize: 13, fontWeight: FontWeight.w800))),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w600))),
+            if (checked && correct) const Icon(Icons.check_rounded, color: Color(0xFF247A37), size: 20),
           ]),
         ),
       ),
