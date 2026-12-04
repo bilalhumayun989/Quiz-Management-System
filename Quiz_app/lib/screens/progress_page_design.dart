@@ -51,7 +51,7 @@ class ProgressPage extends StatelessWidget {
               ...history.take(5).map((item) {
                 final row = Map<String, dynamic>.from(item as Map);
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: 9),
                   child: _RecentQuizCard(
                     topic: row['topic']?.toString() ?? 'Quiz',
                     score: row['score']?.toString() ?? '0',
@@ -217,16 +217,17 @@ class _RecentQuizCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(border: Border.all(color: ink, width: 1.3), borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
-              Container(width: 25, height: 25, decoration: BoxDecoration(color: _chartYellow, border: Border.all(color: ink), borderRadius: BorderRadius.circular(7)), child: const Icon(Icons.chevron_right_rounded, color: ink, size: 17)),
-              const SizedBox(width: 7),
+              Container(width: 36, height: 36, decoration: BoxDecoration(color: _chartYellow, border: Border.all(color: ink), borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.chevron_right_rounded, color: ink, size: 22)),
+              const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(topic, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900)),
-                Text(date, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w600)),
+                Text(topic, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 2),
+                Text(date, style: const TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600)),
               ])),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(6)), child: Text('$score/$total', style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w900))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .9), borderRadius: BorderRadius.circular(7)), child: Text('$score/$total', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900))),
             ]),
           ),
         ),

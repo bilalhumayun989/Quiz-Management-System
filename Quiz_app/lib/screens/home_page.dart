@@ -329,7 +329,7 @@ class _PopularQuizCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(16),
           child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: ink, width: 1.5),
@@ -337,14 +337,14 @@ class _PopularQuizCard extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 29,
-                    height: 29,
+                    width: 36,
+                    height: 36,
                   decoration: BoxDecoration(
                       color: color,
                       border: Border.all(color: ink),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(icon, color: ink, size: 17),
+                    child: Icon(icon, color: ink, size: 21),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -358,26 +358,26 @@ class _PopularQuizCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: ink,
-                            fontSize: 12,
+                            fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 3),
                         Text(
                           detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 5),
                   Container(
-                    width: 23,
-                    height: 23,
+                    width: 30,
+                    height: 30,
                     decoration: const BoxDecoration(color: ink, shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow_rounded, size: 17, color: Colors.white),
+                    child: const Icon(Icons.play_arrow_rounded, size: 21, color: Colors.white),
                   ),
                 ],
               ),
