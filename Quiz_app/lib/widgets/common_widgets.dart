@@ -200,7 +200,7 @@ class AuthField extends StatelessWidget {
           prefixIconConstraints: const BoxConstraints(minWidth: 38),
           isDense: true,
           filled: true,
-          fillColor: const Color(0xFFFFF8EC),
+          fillColor: const Color(0xFFFFF0F1),
           contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 11),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(9),
@@ -212,7 +212,7 @@ class AuthField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(9),
-            borderSide: const BorderSide(color: Color(0xFFB48AFF), width: 1.5),
+            borderSide: const BorderSide(color: violet, width: 1.5),
           ),
         ),
       ),
