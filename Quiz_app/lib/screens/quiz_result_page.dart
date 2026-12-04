@@ -190,7 +190,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
             const SizedBox(height: 2),
             Text('Nice work${displayName == null ? '' : ', $displayName'}!', textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 22, height: 1.05, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
-            Text('You finished the ${result.topic} quiz.', textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w600)),
+            Text('You finished the ${result.topic} quiz.', textAlign: TextAlign.center, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 7),
             Center(
               child: SizedBox(
@@ -200,7 +200,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
                   Container(width: 83, height: 83, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: ink, width: 1.5), boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 3), blurRadius: 0)]), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text('${result.score}/$total', style: const TextStyle(color: ink, fontSize: 22, height: 1, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 3),
-                    const Text('correct', style: TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w700)),
+                    const Text('correct', style: TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w700)),
                   ])),
                   Positioned(top: 2, right: 2, child: Transform.rotate(angle: .18, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: _resultYellow, border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(6)), child: Text('$percentage%', style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w900))))),
                 ]),
@@ -219,10 +219,10 @@ class _QuizResultPageState extends State<QuizResultPage> {
               Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF8D1B2C), fontSize: 9, fontWeight: FontWeight.w700)),
             ],
             const SizedBox(height: 8),
-            SizedBox(height: 33, width: double.infinity, child: FilledButton.icon(onPressed: saving ? null : _tryMore, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), icon: const Icon(Icons.refresh_rounded, size: 12), label: Text(saving ? 'Loading...' : 'Play again', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800)))),
+            SizedBox(height: 40, width: double.infinity, child: FilledButton.icon(onPressed: saving ? null : _tryMore, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), icon: const Icon(Icons.refresh_rounded, size: 16), label: Text(saving ? 'Loading...' : 'Play again', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)))),
             const SizedBox(height: 5),
-            SizedBox(height: 33, width: double.infinity, child: OutlinedButton(onPressed: _showReviewAnswers, style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), child: const Text('Review answers', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800)))),
-            Center(child: TextButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: TextButton.styleFrom(foregroundColor: ink, visualDensity: VisualDensity.compact), child: const Text('Back to home', style: TextStyle(fontSize: 8, decoration: TextDecoration.underline, fontWeight: FontWeight.w700)))),
+            SizedBox(height: 40, width: double.infinity, child: OutlinedButton(onPressed: _showReviewAnswers, style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))), child: const Text('Review answers', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)))),
+            Center(child: TextButton(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), style: TextButton.styleFrom(foregroundColor: ink, visualDensity: VisualDensity.compact), child: const Text('Back to home', style: TextStyle(fontSize: 12, decoration: TextDecoration.underline, fontWeight: FontWeight.w700)))),
           ],
         ),
       ),
@@ -264,7 +264,7 @@ class _ResultStat extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(value, style: const TextStyle(color: ink, fontSize: 10, height: 1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700)),
           ])),
         ]),
       );

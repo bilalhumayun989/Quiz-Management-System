@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
 
 const _topicBlue = Color(0xFF83BFFF);
 const _topicGreen = Color(0xFF82D98A);
@@ -18,7 +19,6 @@ class TopicListPage extends StatefulWidget {
 
 class _TopicListPageState extends State<TopicListPage> {
   final search = TextEditingController();
-  final customTopic = TextEditingController();
   String query = '';
   String selectedFilter = 'All';
 
@@ -35,7 +35,6 @@ class _TopicListPageState extends State<TopicListPage> {
   @override
   void dispose() {
     search.dispose();
-    customTopic.dispose();
     super.dispose();
   }
 
@@ -55,32 +54,58 @@ class _TopicListPageState extends State<TopicListPage> {
       child: ListView(
         padding: EdgeInsets.fromLTRB(sidePadding, 10, sidePadding, 22),
         children: [
-          const Text('Explore', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
+          const AppPageHeader(),
+          const SizedBox(height: 12),
+          const Text('Explore', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
-          const Text('Pick a topic. Play a quiz.', style: TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w600)),
+          const Text('Pick a topic. Play a quiz.', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 9),
           Container(
-            height: 33,
+            height: 50,
             decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(11)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(width: 8),
-                const Icon(Icons.search_rounded, color: ink, size: 14),
+                const Icon(Icons.search_rounded, color: ink, size: 18),
                 const SizedBox(width: 5),
                 Expanded(
-                  child: TextField(
-                    controller: search,
-                    onChanged: (value) => setState(() => query = value),
-                    textAlignVertical: TextAlignVertical.center,
-                    style: const TextStyle(fontSize: 9, height: 1, color: ink),
-                    decoration: const InputDecoration.collapsed(
-                      hintText: 'Search quizzes',
-                      hintStyle: TextStyle(fontSize: 9, height: 1, color: ink),
+                  child: SizedBox(
+                    height: 28,
+                    child: TextField(
+                      controller: search,
+                      onChanged: (value) => setState(() => query = value),
+                      onSubmitted: _startSearchTopic,
+                      textAlign: TextAlign.start,
+                      textAlignVertical: TextAlignVertical.center,
+                      style: const TextStyle(fontSize: 16, height: 1.2, color: ink),
+                      decoration: const InputDecoration(
+                        hintText: 'Search quizzes',
+                        hintStyle: TextStyle(fontSize: 16, height: 1.2, color: ink),
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                        border: InputBorder.none,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                Padding(
+                  padding: const EdgeInsets.only(right: 5),
+                  child: SizedBox(
+                    height: 36,
+                    child: FilledButton(
+                      onPressed: () => _startSearchTopic(search.text),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ink,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Go', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -112,44 +137,12 @@ class _TopicListPageState extends State<TopicListPage> {
           ),
           if (shown.isEmpty)
             const Padding(padding: EdgeInsets.symmetric(vertical: 26), child: Center(child: Text('No topics found. Try another search or filter.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)))),
-          const SizedBox(height: 13),
-          Row(children: [
-            Expanded(
-              child: SizedBox(
-                height: 34,
-                child: TextField(
-                  controller: customTopic,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: _openCustomTopic,
-                  style: const TextStyle(fontSize: 9),
-                  decoration: InputDecoration(
-                    hintText: 'Or enter any topic',
-                    hintStyle: const TextStyle(fontSize: 9),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 9),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: ink)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: ink)),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            SizedBox(
-              height: 34,
-              child: FilledButton(
-                onPressed: () => _openCustomTopic(customTopic.text),
-                style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 11)),
-                child: const Text('Go', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800)),
-              ),
-            ),
-          ]),
         ],
       ),
     );
   }
 
-  void _openCustomTopic(String value) {
+  void _startSearchTopic(String value) {
     final topic = value.trim();
     if (topic.isNotEmpty) widget.onTopic(topic);
   }
@@ -168,7 +161,7 @@ class _ExploreFilterChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(color: selected ? ink : Colors.white, border: Border.all(color: ink, width: 1), borderRadius: BorderRadius.circular(14)),
-          child: Text(label, style: TextStyle(color: selected ? Colors.white : ink, fontSize: 8, fontWeight: FontWeight.w700)),
+          child: Text(label, style: TextStyle(color: selected ? Colors.white : ink, fontSize: 11, fontWeight: FontWeight.w700)),
         ),
       );
 }
@@ -191,15 +184,15 @@ class _ExploreTopicCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Container(
             width: width,
-            height: 70,
-            padding: const EdgeInsets.all(7),
+            height: 112,
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(12)),
             child: Stack(children: [
               Align(alignment: Alignment.topLeft, child: Container(width: 22, height: 22, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(6)), child: Icon(icon, size: 14, color: ink))),
               Align(alignment: Alignment.topRight, child: Container(width: 15, height: 15, decoration: const BoxDecoration(color: ink, shape: BoxShape.circle), child: const Icon(Icons.arrow_outward_rounded, size: 9, color: Colors.white))),
               Align(alignment: Alignment.bottomLeft, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w900)),
-                Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w600)),
+                Text(title, style: const TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.w900)),
+                Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
               ])),
             ]),
           ),

@@ -162,7 +162,7 @@ class _CurvedBottomNavigation extends StatelessWidget {
                           child: Center(
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              width: selected ? 61 : 40,
+                              width: selected ? 91 : 40,
                               height: 34,
                               decoration: BoxDecoration(
                                 color: selected
@@ -180,10 +180,17 @@ class _CurvedBottomNavigation extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(item.icon, size: 16, color: selected ? Colors.black : Colors.white),
+                                  Icon(item.icon, size: 18, color: selected ? Colors.black : Colors.white),
                                   if (selected) ...[
                                     const SizedBox(width: 4),
-                                    Text(item.label, style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w800)),
+                                    Flexible(
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w800),
+                                      ),
+                                    ),
                                   ],
                                 ],
                               ),

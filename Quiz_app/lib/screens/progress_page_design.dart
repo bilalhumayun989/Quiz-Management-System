@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
 
 const _streakOrange = Color(0xFFFFA15C);
 const _statBlue = Color(0xFF83BFFF);
@@ -26,9 +27,11 @@ class ProgressPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
           children: [
+            const AppPageHeader(),
+            const SizedBox(height: 12),
             const Text('Your progress', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),
-            const Text('Keep the streak going.', style: TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w600)),
+            const Text('Keep the streak going.', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 9),
             _StreakCard(days: _getStreak(history)),
             const SizedBox(height: 7),
@@ -40,10 +43,10 @@ class ProgressPage extends StatelessWidget {
             const SizedBox(height: 8),
             _WeeklyActivity(counts: week, selectedDay: DateTime.now().weekday - 1),
             const SizedBox(height: 10),
-            const Text('Recent', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+            const Text('Recent', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
             const SizedBox(height: 5),
             if (history.isEmpty)
-              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.3), borderRadius: BorderRadius.circular(10)), child: const Text('Finish your first quiz and it will show up here.', style: TextStyle(color: muted, fontSize: 9)))
+              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.3), borderRadius: BorderRadius.circular(10)), child: const Text('Finish your first quiz and it will show up here.', style: TextStyle(color: muted, fontSize: 13)))
             else
               ...history.take(5).map((item) {
                 final row = Map<String, dynamic>.from(item as Map);
@@ -77,17 +80,17 @@ class _StreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(color: _streakOrange, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(11)),
         child: Row(children: [
-          Container(width: 31, height: 31, decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink), borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.local_fire_department_rounded, color: ink, size: 20)),
-          const SizedBox(width: 7),
+          Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink), borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.local_fire_department_rounded, color: ink, size: 27)),
+          const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$days day${days == 1 ? '' : 's'} streak', style: const TextStyle(color: ink, fontSize: 12, height: 1, fontWeight: FontWeight.w900)),
+            Text('$days day${days == 1 ? '' : 's'} streak', style: const TextStyle(color: ink, fontSize: 19, height: 1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
-            const Text('Play today to keep it going.', style: TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w600)),
+            const Text('Play today to keep it going.', style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w600)),
           ])),
-          const Icon(Icons.local_fire_department_rounded, color: Color(0xFFB44225), size: 24),
+          const Icon(Icons.local_fire_department_rounded, color: Color(0xFFB44225), size: 31),
         ]),
       );
 }
@@ -100,12 +103,12 @@ class _SummaryStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(10)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: const TextStyle(color: ink, fontSize: 14, height: 1, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 3),
-          Text(label, style: const TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w700)),
+          Text(value, style: const TextStyle(color: ink, fontSize: 18, height: 1, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          Text(label, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -121,16 +124,16 @@ class _WeeklyActivity extends StatelessWidget {
     final maxCount = counts.fold<int>(0, (max, count) => count > max ? count : max);
     const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 7, 8, 6),
+      padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(11)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('This week', style: TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w900))),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(8)), child: Text('$total quiz${total == 1 ? '' : 'zes'}', style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('This week', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(8)), child: Text('$total quiz${total == 1 ? '' : 'zes'}', style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700))),
         ]),
         const SizedBox(height: 5),
         SizedBox(
-          height: 76,
+          height: 100,
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: List.generate(7, (index) {
             final count = counts[index];
             final isFuture = index > selectedDay;
@@ -163,9 +166,9 @@ class _WeeklyActivity extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               if (isToday)
-                Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(6)), child: Text(days[index], style: const TextStyle(color: Colors.white, fontSize: 5, fontWeight: FontWeight.w800)))
+                Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(6)), child: Text(days[index], style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)))
               else
-                Text(days[index], style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+                Text(days[index], style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700)),
             ])));
           })),
         ),
@@ -220,10 +223,10 @@ class _RecentQuizCard extends StatelessWidget {
               Container(width: 25, height: 25, decoration: BoxDecoration(color: _chartYellow, border: Border.all(color: ink), borderRadius: BorderRadius.circular(7)), child: const Icon(Icons.chevron_right_rounded, color: ink, size: 17)),
               const SizedBox(width: 7),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(topic, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w900)),
-                Text(date, style: const TextStyle(color: muted, fontSize: 6, fontWeight: FontWeight.w600)),
+                Text(topic, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900)),
+                Text(date, style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w600)),
               ])),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(6)), child: Text('$score/$total', style: const TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w900))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFAEF2B0), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(6)), child: Text('$score/$total', style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w900))),
             ]),
           ),
         ),
@@ -258,10 +261,10 @@ class _HistorySheet extends StatelessWidget {
 List<Widget> _answerRows(List<dynamic> answers, bool correct) => answers.map((raw) {
       final row = Map<String, dynamic>.from(raw as Map);
       return Container(margin: const EdgeInsets.only(top: 6), padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(8)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(row['question']?.toString() ?? 'Question', style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700)),
+        Text(row['question']?.toString() ?? 'Question', style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)),
         const SizedBox(height: 3),
-        Text('Your answer: ${row['userAnswer'] ?? 'Not attempted'}', style: TextStyle(color: correct ? const Color(0xFF247A37) : const Color(0xFF9B273A), fontSize: 8)),
-        if (!correct) Text('Correct answer: ${row['correctAnswer'] ?? ''}', style: const TextStyle(color: Color(0xFF247A37), fontSize: 8)),
+        Text('Your answer: ${row['userAnswer'] ?? 'Not attempted'}', style: TextStyle(color: correct ? const Color(0xFF247A37) : const Color(0xFF9B273A), fontSize: 12)),
+        if (!correct) Text('Correct answer: ${row['correctAnswer'] ?? ''}', style: const TextStyle(color: Color(0xFF247A37), fontSize: 12)),
       ]));
     }).toList();
 

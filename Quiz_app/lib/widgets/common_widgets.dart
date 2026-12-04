@@ -1,6 +1,36 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'brand_lockup.dart';
+
+class AppPageHeader extends StatelessWidget {
+  const AppPageHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          const BrandLockup(),
+          const Spacer(),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: ink, width: 1.5),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('You are all caught up.')),
+              ),
+              icon: const Icon(Icons.notifications_none_rounded, size: 19),
+              tooltip: 'Notifications',
+            ),
+          ),
+        ],
+      );
+}
 
 class SectionTitle extends StatelessWidget {
   const SectionTitle({
@@ -19,7 +49,7 @@ class SectionTitle extends StatelessWidget {
           title,
           style: const TextStyle(
             color: ink,
-            fontSize: 16,
+            fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import '../widgets/brand_lockup.dart';
 import '../widgets/common_widgets.dart';
 
 const _homeYellow = Color(0xFFFFD43B);
@@ -31,7 +30,6 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = userName?.trim().split(' ').first;
     final greetingName = name == null || name.isEmpty ? 'Learner' : name;
-    final initial = greetingName[0].toUpperCase();
     final completed = stats?['totalQuizzes'] ?? 0;
     final average = stats?['avgScore'] ?? 0;
     final featureWidth = MediaQuery.sizeOf(context).width * .78;
@@ -40,50 +38,14 @@ class HomePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         children: [
-          Row(
-            children: [
-              const BrandLockup(),
-              const Spacer(),
-              _NotificationButton(
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('You are all caught up.')),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              Container(
-                width: 35,
-                height: 35,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _homeYellow,
-                  border: Border.all(color: ink, width: 1.5),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(initial, style: const TextStyle(fontWeight: FontWeight.w900)),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Hey, $greetingName!', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-                    const Text('Ready for a quick quiz?', style: TextStyle(color: muted, fontSize: 9)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          const Text.rich(
+          const AppPageHeader(),
+          const SizedBox(height: 18),
+          Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'Find your\nnext '),
+              TextSpan(text: 'Hey, $greetingName! Find your next '),
               TextSpan(text: 'quiz', style: TextStyle(backgroundColor: _homePink, decoration: TextDecoration.underline, decorationThickness: 2)),
             ]),
-            style: TextStyle(color: ink, fontSize: 23, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -.7),
+            style: TextStyle(color: ink, fontSize: 29, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -.7),
           ),
           const SizedBox(height: 10),
           Row(children: [
@@ -203,28 +165,6 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: ink, width: 1.5),
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          onPressed: onTap,
-          icon: const Icon(Icons.notifications_none_rounded, size: 19),
-          tooltip: 'Notifications',
-        ),
-      );
-}
-
 class _FeatureCard extends StatelessWidget {
   const _FeatureCard({
     required this.width,
@@ -277,7 +217,7 @@ class _FeatureCard extends StatelessWidget {
                           eyebrow,
                           style: const TextStyle(
                             color: ink,
-                            fontSize: 9,
+                            fontSize: 11,
                             letterSpacing: 1,
                             fontWeight: FontWeight.w700,
                           ),
@@ -295,7 +235,7 @@ class _FeatureCard extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           detail,
-                          style: const TextStyle(color: ink, fontSize: 9),
+                          style: const TextStyle(color: ink, fontSize: 12),
                         ),
                         const SizedBox(height: 8),
                         Container(
@@ -308,7 +248,7 @@ class _FeatureCard extends StatelessWidget {
                             buttonLabel,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 8,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -332,12 +272,12 @@ class _HomeStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(10)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: const TextStyle(fontSize: 15, height: 1, fontWeight: FontWeight.w900)),
+          Text(value, style: const TextStyle(fontSize: 19, height: 1, fontWeight: FontWeight.w900)),
           const SizedBox(height: 3),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -351,14 +291,14 @@ class _HomeCategory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 39,
+        width: 62,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
           child: Column(children: [
-            Container(width: 33, height: 33, decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(9)), child: Icon(icon, size: 17, color: ink)),
-            const SizedBox(height: 3),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 6, color: ink, fontWeight: FontWeight.w700)),
+            Container(width: 38, height: 38, decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.5), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 21, color: ink)),
+            const SizedBox(height: 5),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: ink, fontWeight: FontWeight.w700)),
           ]),
         ),
       );
@@ -389,7 +329,7 @@ class _PopularQuizCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(16),
           child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: ink, width: 1.5),
@@ -418,7 +358,7 @@ class _PopularQuizCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: ink,
-                            fontSize: 9,
+                            fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -427,7 +367,7 @@ class _PopularQuizCard extends StatelessWidget {
                           detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: ink, fontSize: 7, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/quiz_api.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({
@@ -39,13 +40,14 @@ class ProfilePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 22),
         children: [
+          const AppPageHeader(),
+          const SizedBox(height: 12),
           Row(children: [
-            const Expanded(child: Text('Profile', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900))),
-            _ProfileSquareButton(icon: Icons.settings_outlined, onTap: () => _showProfileToast(context, 'Profile settings')),
+            const Expanded(child: Text('Profile', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900))),
           ]),
           const SizedBox(height: 7),
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 15),
             decoration: BoxDecoration(
               color: const Color(0xFFC5A3FF),
               border: Border.all(color: ink, width: 1.5),
@@ -53,8 +55,8 @@ class ProfilePage extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Transform.rotate(angle: -.08, child: Container(width: 43, height: 43, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFFFD43B), border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(11)), child: Text(signedIn ? initial : '?', style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)))),
-                const SizedBox(width: 8),
+                Transform.rotate(angle: -.08, child: Container(width: 52, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFFFD43B), border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(12)), child: Text(signedIn ? initial : '?', style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)))),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,10 +65,10 @@ class ProfilePage extends StatelessWidget {
                         signedIn ? name : 'Your learning profile',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900),
+                        style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 4),
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(9)), child: Text(signedIn ? 'Quiz explorer' : 'Guest learner', style: const TextStyle(color: Colors.white, fontSize: 6, fontWeight: FontWeight.w700))),
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(10)), child: Text(signedIn ? 'Quiz explorer' : 'Guest learner', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))),
                     ],
                   ),
                 ),
@@ -76,7 +78,7 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: 6),
           Row(children: [
             Expanded(child: _ProfileStat(value: '${stats?['totalQuizzes'] ?? 0}', label: 'Quizzes', color: const Color(0xFF83BFFF))),
-            const SizedBox(width: 5),
+            const SizedBox(width: 7),
             Expanded(child: _ProfileStat(value: '${stats?['avgScore'] ?? 0}%', label: 'Average', color: const Color(0xFFFF85A9))),
             const SizedBox(width: 5),
             Expanded(child: _ProfileStat(value: '$streak', label: 'Day streak', color: const Color(0xFFFFA15C))),
@@ -94,12 +96,12 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           SizedBox(
-            height: 29,
+            height: 38,
             child: OutlinedButton.icon(
               onPressed: signedIn ? onSignOut : onAuth,
               style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFFDB3D4B), side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), padding: const EdgeInsets.symmetric(vertical: 3)),
               icon: Icon(signedIn ? Icons.logout_rounded : Icons.login_rounded, size: 11),
-              label: Text(signedIn ? 'Log out' : 'Sign in', style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800)),
+              label: Text(signedIn ? 'Log out' : 'Sign in', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             ),
           ),
         ],
@@ -127,13 +129,13 @@ class _ProfileAction extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            height: 30,
+            height: 42,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(children: [
                 Container(width: 17, height: 17, decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(5)), child: Icon(icon, color: ink, size: 11)),
                 const SizedBox(width: 6),
-                Text(title, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w700)),
+                Text(title, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 const Icon(Icons.chevron_right_rounded, color: ink, size: 13),
               ]),
@@ -168,12 +170,12 @@ class _ProfileStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-        decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(9)),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+        decoration: BoxDecoration(color: color, border: Border.all(color: ink, width: 1.4), borderRadius: BorderRadius.circular(10)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: const TextStyle(color: ink, fontSize: 12, height: 1, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 3),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 6, fontWeight: FontWeight.w700)),
+          Text(value, style: const TextStyle(color: ink, fontSize: 17, height: 1, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -244,12 +246,8 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
   late final name = TextEditingController(
     text: widget.profile['name']?.toString() ?? '',
   );
-  late final phone = TextEditingController(
-    text: widget.profile['phone']?.toString() ?? '',
-  );
-  late final location = TextEditingController(
-    text: widget.profile['location']?.toString() ?? '',
-  );
+  final newPassword = TextEditingController();
+  final confirmPassword = TextEditingController();
 
   bool saving = false;
   String? error;
@@ -257,22 +255,32 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
   @override
   void dispose() {
     name.dispose();
-    phone.dispose();
-    location.dispose();
+    newPassword.dispose();
+    confirmPassword.dispose();
     super.dispose();
   }
 
   Future<void> save() async {
+    final passwordValue = newPassword.text;
+    if (passwordValue.isNotEmpty && passwordValue.length < 6) {
+      setState(() => error = 'New password must be at least 6 characters.');
+      return;
+    }
+    if (passwordValue != confirmPassword.text) {
+      setState(() => error = 'Passwords do not match.');
+      return;
+    }
+
     setState(() {
       saving = true;
       error = null;
     });
     try {
-      await QuizApi.put('/api/auth/profile', {
+      final updates = <String, dynamic>{
         'name': name.text.trim(),
-        'phone': phone.text.trim(),
-        'location': location.text.trim(),
-      });
+      };
+      if (passwordValue.isNotEmpty) updates['password'] = passwordValue;
+      await QuizApi.put('/api/auth/profile', updates);
       await widget.onSaved();
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -307,14 +315,20 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               ),
               const SizedBox(height: 9),
               TextField(
-                controller: phone,
-                keyboardType: TextInputType.phone,
-                decoration: _profileInputDecoration('Phone'),
+                controller: newPassword,
+                obscureText: true,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: _profileInputDecoration('New password'),
               ),
               const SizedBox(height: 9),
               TextField(
-                controller: location,
-                decoration: _profileInputDecoration('Location'),
+                controller: confirmPassword,
+                obscureText: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) {
+                  if (!saving) save();
+                },
+                decoration: _profileInputDecoration('Confirm password'),
               ),
               if (error != null)
                 Padding(

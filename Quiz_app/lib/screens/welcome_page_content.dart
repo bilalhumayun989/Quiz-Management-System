@@ -212,9 +212,9 @@ class _StepCard extends StatelessWidget {
           Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .85), border: Border.all(color: ink, width: .8), borderRadius: BorderRadius.circular(8)), child: Icon(icon, color: ink, size: 17)),
           const SizedBox(width: 11),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Text(number, style: const TextStyle(color: ink, fontSize: 8, fontWeight: FontWeight.w900)), const SizedBox(width: 6), Expanded(child: Text(title, style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w900)))]),
+            Row(children: [Text(number, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w900)), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)))]),
             const SizedBox(height: 3),
-            Text(detail, style: const TextStyle(color: ink, fontSize: 8, height: 1.25)),
+            Text(detail, style: const TextStyle(color: ink, fontSize: 12, height: 1.3)),
           ])),
         ]),
       );
@@ -274,9 +274,9 @@ class WelcomePageScreen extends StatelessWidget {
                         ]),
                       ),
                       const SizedBox(height: 23),
-                      const Text('How it works', style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900)),
+                      const Text('How it works', style: TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 5),
-                      const Text('Practice a subject and keep track of what you have learned.', style: TextStyle(color: ink, fontSize: 9)),
+                      const Text('Practice a subject and keep track of what you have learned.', style: TextStyle(color: ink, fontSize: 13)),
                       const SizedBox(height: 14),
                       const _StepCard(number: '01', title: 'Choose a topic', detail: 'Browse the available subjects and pick one to try.', tint: Color(0xFF83BFFF), icon: Icons.explore_rounded),
                       const SizedBox(height: 9),
