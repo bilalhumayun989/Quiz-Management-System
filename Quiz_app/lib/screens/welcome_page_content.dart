@@ -246,11 +246,19 @@ class WelcomePageScreen extends StatelessWidget {
                       Row(children: [
                         const BrandLockup(),
                         const Spacer(),
-                        TextButton(onPressed: () => _openAuth(context, login: true), style: TextButton.styleFrom(foregroundColor: ink), child: const Text('Log in', style: TextStyle(fontWeight: FontWeight.w700))),
+                        TextButton(
+                          onPressed: () => _openAuth(context, login: true),
+                          style: TextButton.styleFrom(
+                            foregroundColor: ink,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          child: const Text('Log in', style: TextStyle(fontWeight: FontWeight.w700)),
+                        ),
                         const SizedBox(width: 3),
                         FilledButton(
                           onPressed: () => _openAuth(context, login: false),
-                          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD43B), foregroundColor: ink, side: const BorderSide(color: ink, width: 1), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFD43B), foregroundColor: ink, side: const BorderSide(color: ink, width: 1), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                           child: const Text('Sign up'),
                         ),
                       ]),

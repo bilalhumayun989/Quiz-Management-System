@@ -8,6 +8,112 @@ const auth = require('../middleware/auth'); // import auth middleware
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs')
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+const { pool } = require('../config/db');
+
+const passwordResetMessage = 'If an account uses that email, a reset code has been sent.';
+
+router.post('/forgot-password', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: 'Enter a valid email address.' });
+  }
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.json({ message: passwordResetMessage });
+
+    const { rows: recentCodes } = await pool.query(
+      "SELECT created_at FROM password_reset_codes WHERE email = $1 AND created_at > NOW() - INTERVAL '1 minute'",
+      [email],
+    );
+    if (recentCodes.length) return res.json({ message: passwordResetMessage });
+
+    const code = crypto.randomInt(100000, 1000000).toString();
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    await pool.query(
+      `INSERT INTO password_reset_codes (email, code_hash, expires_at, attempts, created_at)
+       VALUES ($1, $2, NOW() + INTERVAL '15 minutes', 0, NOW())
+       ON CONFLICT (email) DO UPDATE SET code_hash = EXCLUDED.code_hash,
+         expires_at = EXCLUDED.expires_at, attempts = 0, created_at = NOW()`,
+      [email, codeHash],
+    );
+
+    const mailHost = process.env.MAIL_HOST;
+    const mailPort = Number(process.env.MAIL_PORT || 465);
+    const mailUser = process.env.MAIL_USERNAME;
+    const mailPassword = process.env.MAIL_PASSWORD;
+    const fromAddress = process.env.MAIL_FROM_ADDRESS || mailUser;
+    if (!mailHost || !mailUser || !mailPassword || !fromAddress) {
+      throw new Error('Password reset email is not configured.');
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: mailHost,
+      port: mailPort,
+      secure: (process.env.MAIL_ENCRYPTION || '').toLowerCase() === 'ssl' || mailPort === 465,
+      auth: { user: mailUser, pass: mailPassword.replace(/\s+/g, '') },
+    });
+    await transporter.sendMail({
+      from: { name: process.env.MAIL_FROM_NAME || 'ExamPrep', address: fromAddress },
+      to: email,
+      subject: 'Your ExamPrep password reset code',
+      text: `Your password reset code is ${code}. It expires in 15 minutes. If you did not request this, you can ignore this email.`,
+      html: `<p>Your ExamPrep password reset code is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:5px">${code}</p><p>This code expires in 15 minutes. If you did not request this, you can ignore this email.</p>`,
+    });
+    return res.json({ message: passwordResetMessage });
+  } catch (error) {
+    console.error('Password reset email could not be sent:', error.message);
+    await pool.query('DELETE FROM password_reset_codes WHERE email = $1', [email]).catch(() => {});
+    return res.json({ message: passwordResetMessage });
+  }
+});
+
+router.post('/reset-password', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const code = String(req.body.code || '').trim();
+  const password = String(req.body.password || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code) || password.length < 6) {
+    return res.status(400).json({ message: 'Enter a valid email, six-digit code, and password of at least 6 characters.' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      'SELECT code_hash, expires_at, attempts FROM password_reset_codes WHERE email = $1 FOR UPDATE',
+      [email],
+    );
+    const reset = rows[0];
+    if (!reset || new Date(reset.expires_at) <= new Date() || reset.attempts >= 5) {
+      await client.query('DELETE FROM password_reset_codes WHERE email = $1', [email]);
+      await client.query('COMMIT');
+      return res.status(400).json({ message: 'Invalid or expired reset code.' });
+    }
+
+    const suppliedHash = crypto.createHash('sha256').update(code).digest();
+    const storedHash = Buffer.from(reset.code_hash, 'hex');
+    if (suppliedHash.length !== storedHash.length || !crypto.timingSafeEqual(suppliedHash, storedHash)) {
+      await client.query('UPDATE password_reset_codes SET attempts = attempts + 1 WHERE email = $1', [email]);
+      await client.query('COMMIT');
+      return res.status(400).json({ message: 'Invalid or expired reset code.' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await client.query('UPDATE users SET password = $1, updated_at = NOW() WHERE email = $2', [hashedPassword, email]);
+    await client.query('DELETE FROM password_reset_codes WHERE email = $1', [email]);
+    await client.query('COMMIT');
+    return res.json({ message: 'Password reset successfully. You can now sign in.' });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('Password reset failed:', error.message);
+    return res.status(500).json({ message: 'Could not reset the password. Please try again.' });
+  } finally {
+    client.release();
+  }
+});
+
 // Signup Route
 router.post('/signup', validateSignup, async (req, res) => {
   try {

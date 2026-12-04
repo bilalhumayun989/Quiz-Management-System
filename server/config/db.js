@@ -43,6 +43,15 @@ async function connectDB() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS password_reset_codes (
+        email TEXT PRIMARY KEY,
+        code_hash TEXT NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
     await client.query('CREATE INDEX IF NOT EXISTS quiz_results_user_created_idx ON quiz_results(user_id, created_at DESC)');
     await client.query('COMMIT');
     console.log('Connected to PostgreSQL');

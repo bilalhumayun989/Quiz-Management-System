@@ -78,6 +78,13 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  Future<void> _openForgotPassword() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _ForgotPasswordDialog(initialEmail: email.text.trim()),
+    );
+  }
+
   @override
   void dispose() {
     name.dispose();
@@ -167,7 +174,7 @@ class _AuthPageState extends State<AuthPage> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: loading ? null : _openForgotPassword,
                   child: const Text('Forgot password?'),
                 ),
               ),
@@ -219,8 +226,11 @@ class _AuthPageState extends State<AuthPage> {
               ),
             ),
             const SizedBox(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 0,
+              runSpacing: 0,
               children: [
                 Text(
                   isLogin ? 'New to ExamPrep? ' : 'Already have an account? ',
@@ -228,7 +238,13 @@ class _AuthPageState extends State<AuthPage> {
                 ),
                 TextButton(
                   onPressed: () => setState(() => isLogin = !isLogin),
-                  style: TextButton.styleFrom(foregroundColor: ink),
+                  style: TextButton.styleFrom(
+                    foregroundColor: ink,
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    minimumSize: const Size(0, 36),
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   child: Text(
                     isLogin ? 'Create account' : 'Sign in',
                     style: const TextStyle(fontWeight: FontWeight.w700),
@@ -245,3 +261,211 @@ class _AuthPageState extends State<AuthPage> {
     ),
   );
 }
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  late final email = TextEditingController(text: widget.initialEmail);
+  final code = TextEditingController();
+  final newPassword = TextEditingController();
+  final confirmPassword = TextEditingController();
+  bool codeRequested = false;
+  bool completed = false;
+  bool loading = false;
+  String? error;
+  String? message;
+
+  @override
+  void dispose() {
+    email.dispose();
+    code.dispose();
+    newPassword.dispose();
+    confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendCode() async {
+    final address = email.text.trim();
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(address)) {
+      setState(() => error = 'Enter a valid email address.');
+      return;
+    }
+    setState(() {
+      loading = true;
+      error = null;
+      message = null;
+    });
+    try {
+      final result = await QuizApi.post('/api/auth/forgot-password', {
+        'email': address,
+      });
+      if (mounted) {
+        setState(() {
+          codeRequested = true;
+          message = result['message']?.toString() ??
+              'If an account uses that email, a reset code has been sent.';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    if (newPassword.text.length < 6) {
+      setState(() => error = 'Use at least 6 characters for your new password.');
+      return;
+    }
+    if (newPassword.text != confirmPassword.text) {
+      setState(() => error = 'Passwords do not match.');
+      return;
+    }
+    setState(() {
+      loading = true;
+      error = null;
+      message = null;
+    });
+    try {
+      final result = await QuizApi.post('/api/auth/reset-password', {
+        'email': email.text.trim(),
+        'code': code.text.trim(),
+        'password': newPassword.text,
+      });
+      if (mounted) {
+        setState(() {
+          completed = true;
+          message = result['message']?.toString() ?? 'Password reset successfully.';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8EC),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: ink, width: 1.4),
+        ),
+        title: const Text(
+          'Reset password',
+          style: TextStyle(color: ink, fontWeight: FontWeight.w900),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: email,
+                enabled: !codeRequested && !loading,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: _resetFieldDecoration('Email address'),
+              ),
+              if (codeRequested && !completed) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: code,
+                  enabled: !loading,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  decoration: _resetFieldDecoration('6-digit email code'),
+                ),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: newPassword,
+                  enabled: !loading,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: _resetFieldDecoration('New password'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: confirmPassword,
+                  enabled: !loading,
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!loading) _resetPassword();
+                  },
+                  decoration: _resetFieldDecoration('Confirm password'),
+                ),
+              ],
+              if (message != null) ...[
+                const SizedBox(height: 10),
+                Text(message!, style: const TextStyle(color: Color(0xFF287A3C))),
+              ],
+              if (error != null) ...[
+                const SizedBox(height: 10),
+                Text(error!, style: const TextStyle(color: Color(0xFFB42318))),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: loading ? null : () => Navigator.pop(context),
+            style: TextButton.styleFrom(foregroundColor: ink),
+            child: Text(completed ? 'Close' : 'Cancel'),
+          ),
+          if (!completed)
+            FilledButton(
+              onPressed: loading
+                  ? null
+                  : codeRequested
+                      ? _resetPassword
+                      : _sendCode,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFFD43B),
+                foregroundColor: ink,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                loading
+                    ? 'Please wait...'
+                    : codeRequested
+                        ? 'Reset password'
+                        : 'Send code',
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
+            ),
+        ],
+      );
+}
+
+InputDecoration _resetFieldDecoration(String label) => InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: ink),
+      isDense: true,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: ink, width: .9),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: violet, width: 1.5),
+      ),
+    );
