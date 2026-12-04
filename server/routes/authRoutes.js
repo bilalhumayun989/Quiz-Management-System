@@ -9,7 +9,6 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs')
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 const { pool } = require('../config/db');
 
 const passwordResetMessage = 'If an account uses that email, a reset code has been sent.';
@@ -54,6 +53,7 @@ router.post('/forgot-password', async (req, res) => {
       throw new Error('Password reset email is not configured.');
     }
 
+    const nodemailer = require('nodemailer');
     const transporter = nodemailer.createTransport({
       host: mailHost,
       port: mailPort,

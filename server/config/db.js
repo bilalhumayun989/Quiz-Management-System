@@ -1,7 +1,15 @@
 const { Pool } = require('pg');
 
+const hasExplicitPostgresConfig = [
+  'PGHOST',
+  'PGDATABASE',
+  'PGUSER',
+  'PGPASSWORD',
+].some((key) => Boolean(process.env[key]));
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  // Explicit PG* settings take priority over a possibly stale DATABASE_URL.
+  connectionString: hasExplicitPostgresConfig ? undefined : process.env.DATABASE_URL,
   host: process.env.PGHOST,
   port: process.env.PGPORT ? Number(process.env.PGPORT) : undefined,
   database: process.env.PGDATABASE,
