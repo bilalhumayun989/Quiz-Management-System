@@ -138,18 +138,18 @@ class _CurvedBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
         top: false,
         child: SizedBox(
-          height: 46,
+          height: 59,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 5, 8, 6),
+            padding: const EdgeInsets.fromLTRB(8, 5, 8, 7),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Container(
-                  height: 35,
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(17),
+                  borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(
                     children: List.generate(_items.length, (index) {
@@ -158,12 +158,12 @@ class _CurvedBottomNavigation extends StatelessWidget {
                       return Expanded(
                         child: InkWell(
                           onTap: () => onSelected(index),
-                          borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
                           child: Center(
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              width: selected ? 51 : 34,
-                              height: 24,
+                              width: selected ? 61 : 40,
+                              height: 34,
                               decoration: BoxDecoration(
                                 color: selected
                                     ? (index == 1
@@ -174,16 +174,16 @@ class _CurvedBottomNavigation extends StatelessWidget {
                                                 ? const Color(0xFFC5A3FF)
                                                 : const Color(0xFFFFD43B))
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(18),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(item.icon, size: 13, color: selected ? Colors.black : Colors.white),
+                                  Icon(item.icon, size: 16, color: selected ? Colors.black : Colors.white),
                                   if (selected) ...[
-                                    const SizedBox(width: 3),
-                                    Text(item.label, style: const TextStyle(color: Colors.black, fontSize: 7, fontWeight: FontWeight.w800)),
+                                    const SizedBox(width: 4),
+                                    Text(item.label, style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w800)),
                                   ],
                                 ],
                               ),
