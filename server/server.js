@@ -19,7 +19,7 @@ app.get('/', (req, res) => {
 });
 app.use('/api/questions', questionRoute);
 app.use('/api/result', require('./routes/quizResult'));
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5005;
 
 connectDB()
   .then(() => {
