@@ -22,7 +22,12 @@ router.post('/forgot-password', async (req, res) => {
 
   try {
     const user = await User.findOne({ email });
-    if (!user) return res.json({ message: passwordResetMessage });
+    if (!user) {
+      return res.status(404).json({
+        code: 'ACCOUNT_NOT_FOUND',
+        message: 'No account found for this email. Create an account first.',
+      });
+    }
 
     const { rows: recentCodes } = await pool.query(
       "SELECT created_at FROM password_reset_codes WHERE email = $1 AND created_at > NOW() - INTERVAL '1 minute'",
@@ -66,7 +71,9 @@ router.post('/forgot-password', async (req, res) => {
   } catch (error) {
     console.error('Password reset email could not be sent:', error.message);
     await pool.query('DELETE FROM password_reset_codes WHERE email = $1', [email]).catch(() => {});
-    return res.json({ message: passwordResetMessage });
+    return res.status(503).json({
+      message: 'Could not send the reset email. Check the server mail settings.',
+    });
   }
 });
 
