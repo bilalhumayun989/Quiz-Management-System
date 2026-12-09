@@ -5,8 +5,10 @@ class QuizSessionResult {
     required this.topic,
     required this.questions,
     required this.answers,
+    this.difficulty = 'Intermediate',
   });
   final String topic;
+  final String difficulty;
   final List<QuizQuestion> questions;
   final List<String?> answers;
   int get score => questions
@@ -26,10 +28,10 @@ class QuizSessionResult {
       )
       .toList();
   List<Map<String, dynamic>> get wrongAnswers => questions
-      .asMap()
-      .entries
-      .where((entry) => !entry.value.isCorrect(answers[entry.key]))
-      .map(
+          .asMap()
+          .entries
+          .where((entry) => !entry.value.isCorrect(answers[entry.key]))
+          .map(
         (entry) {
           final selectedAnswer = answers[entry.key];
           return {
@@ -40,6 +42,5 @@ class QuizSessionResult {
             'userAnswer': selectedAnswer ?? 'Not Attempted',
           };
         },
-      )
-      .toList();
+      ).toList();
 }
