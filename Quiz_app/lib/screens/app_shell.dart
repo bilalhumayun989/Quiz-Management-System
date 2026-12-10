@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ads/banner_ad_widget.dart';
 import '../core/quiz_api.dart';
 import '../theme/app_theme.dart';
 import 'explore_page.dart';
@@ -177,14 +178,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats, tokenBalance: tokenBalance),
       TopicListPage(onTopic: openTopic, tokenBalance: tokenBalance),
       ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData, tokenBalance: tokenBalance),
-      ProfilePage(signedIn: true, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, tokenBalance: tokenBalance),
+      ProfilePage(signedIn: true, userId: userId, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, onTokenBalanceChanged: _setTokenBalance, onTokenBalanceRefresh: _refreshUserData, tokenBalance: tokenBalance),
     ];
 
     return Scaffold(
       body: IndexedStack(index: selectedTab, children: pages),
-      bottomNavigationBar: _CurvedBottomNavigation(
-        selectedIndex: selectedTab,
-        onSelected: (index) => setState(() => selectedTab = index),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BannerAdWidget(),
+          _CurvedBottomNavigation(
+            selectedIndex: selectedTab,
+            onSelected: (index) => setState(() => selectedTab = index),
+          ),
+        ],
       ),
     );
   }

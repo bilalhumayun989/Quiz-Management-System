@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/quiz_api.dart';
+import '../ads/rewarded_token_card.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -8,6 +9,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
     required this.signedIn,
+    required this.userId,
     required this.userName,
     required this.profile,
     required this.stats,
@@ -15,10 +17,13 @@ class ProfilePage extends StatelessWidget {
     required this.onProfileUpdated,
     required this.onAuth,
     required this.onSignOut,
+    required this.onTokenBalanceChanged,
+    required this.onTokenBalanceRefresh,
     this.tokenBalance,
   });
 
   final bool signedIn;
+  final String? userId;
   final String? userName;
   final Map<String, dynamic>? profile;
   final Map<String, dynamic>? stats;
@@ -26,6 +31,8 @@ class ProfilePage extends StatelessWidget {
   final Future<void> Function() onProfileUpdated;
   final VoidCallback onAuth;
   final Future<void> Function() onSignOut;
+  final ValueChanged<int> onTokenBalanceChanged;
+  final Future<void> Function() onTokenBalanceRefresh;
   final int? tokenBalance;
 
   @override
@@ -88,6 +95,13 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(width: 5),
             Expanded(child: _ProfileStat(value: '$streak', label: 'Day streak', color: const Color(0xFFFFA15C))),
           ]),
+          const SizedBox(height: 9),
+          RewardedTokenCard(
+            userId: userId,
+            tokenBalance: tokenBalance,
+            onBalanceChanged: onTokenBalanceChanged,
+            onRefresh: onTokenBalanceRefresh,
+          ),
           const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(color: Colors.white, border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(10)),

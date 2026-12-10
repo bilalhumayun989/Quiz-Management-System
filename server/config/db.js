@@ -62,6 +62,15 @@ async function connectDB() {
         completed_at TIMESTAMPTZ
       )
     `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS ad_reward_transactions (
+        transaction_id TEXT PRIMARY KEY,
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        amount INTEGER NOT NULL CHECK (amount = 25),
+        ad_unit TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
     await client.query('CREATE INDEX IF NOT EXISTS quiz_sessions_user_created_idx ON quiz_sessions(user_id, created_at DESC)');
     await client.query(`
       CREATE TABLE IF NOT EXISTS quiz_results (
