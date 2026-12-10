@@ -10,8 +10,9 @@ const _topicYellow = Color(0xFFFFD43B);
 const _topicPurple = Color(0xFFC5A3FF);
 
 class TopicListPage extends StatefulWidget {
-  const TopicListPage({super.key, required this.onTopic});
+  const TopicListPage({super.key, required this.onTopic, this.tokenBalance});
   final ValueChanged<String> onTopic;
+  final int? tokenBalance;
 
   @override
   State<TopicListPage> createState() => _TopicListPageState();
@@ -54,7 +55,7 @@ class _TopicListPageState extends State<TopicListPage> {
       child: ListView(
         padding: EdgeInsets.fromLTRB(sidePadding, 10, sidePadding, 22),
         children: [
-          const AppPageHeader(),
+          AppPageHeader(tokenBalance: widget.tokenBalance),
           const SizedBox(height: 12),
           const Text('Explore', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),

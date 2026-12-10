@@ -10,12 +10,27 @@ function mapUser(row) {
     phone: row.phone,
     location: row.location,
     image: row.image,
+    tokenBalance: Number(row.token_balance ?? 50),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
 const User = {
+  async refreshDailyTokens(id) {
+    const { rows: refreshed } = await pool.query(
+      `UPDATE users
+       SET token_balance = 50, token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
+       WHERE id = $1 AND token_refresh_date < (NOW() AT TIME ZONE 'UTC')::DATE
+       RETURNING token_balance`,
+      [id],
+    );
+    if (refreshed.length) return Number(refreshed[0].token_balance);
+
+    const { rows } = await pool.query('SELECT token_balance FROM users WHERE id = $1', [id]);
+    return rows.length ? Number(rows[0].token_balance) : null;
+  },
+
   async findOne({ email }) {
     const { rows } = await pool.query('SELECT * FROM users WHERE email = $1 LIMIT 1', [email]);
     return mapUser(rows[0]);

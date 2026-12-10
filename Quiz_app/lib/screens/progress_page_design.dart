@@ -9,11 +9,12 @@ const _statPink = Color(0xFFFF85A9);
 const _chartYellow = Color(0xFFFFD43B);
 
 class ProgressPage extends StatelessWidget {
-  const ProgressPage({super.key, required this.signedIn, required this.stats, required this.history, required this.onRefresh});
+  const ProgressPage({super.key, required this.signedIn, required this.stats, required this.history, required this.onRefresh, this.tokenBalance});
   final bool signedIn;
   final Map<String, dynamic>? stats;
   final List<dynamic> history;
   final Future<void> Function() onRefresh;
+  final int? tokenBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,7 @@ class ProgressPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
           children: [
-            const AppPageHeader(),
+            AppPageHeader(tokenBalance: tokenBalance),
             const SizedBox(height: 12),
             const Text('Your progress', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),

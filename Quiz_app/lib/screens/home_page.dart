@@ -17,6 +17,7 @@ class HomePage extends StatelessWidget {
     required this.signedIn,
     required this.userName,
     required this.stats,
+    this.tokenBalance,
   });
 
   final VoidCallback onExplore;
@@ -25,6 +26,7 @@ class HomePage extends StatelessWidget {
   final bool signedIn;
   final String? userName;
   final Map<String, dynamic>? stats;
+  final int? tokenBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class HomePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         children: [
-          const AppPageHeader(),
+          AppPageHeader(tokenBalance: tokenBalance),
           const SizedBox(height: 18),
           Text.rich(
             TextSpan(children: [

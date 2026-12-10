@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/quiz_api.dart';
@@ -16,9 +18,11 @@ class TopicPreviewPage extends StatefulWidget {
     super.key,
     required this.topic,
     required this.onQuizComplete,
+    required this.onTokenBalanceChanged,
   });
   final String topic;
   final Future<void> Function() onQuizComplete;
+  final ValueChanged<int> onTokenBalanceChanged;
   @override
   State<TopicPreviewPage> createState() => _TopicPreviewPageState();
 }
@@ -48,20 +52,32 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
           .toList();
       if (questions.isEmpty)
         throw Exception('The question service returned no questions.');
+      final sessionId = data['sessionId']?.toString();
+      if (sessionId == null || sessionId.isEmpty) {
+        throw Exception('The server did not create a paid quiz session. Please try again.');
+      }
+      final tokenBalance = int.tryParse(data['tokenBalance']?.toString() ?? '');
+      if (tokenBalance != null) widget.onTokenBalanceChanged(tokenBalance);
+      unawaited(widget.onQuizComplete());
       if (!mounted) return;
       final result = await Navigator.of(context).push<QuizSessionResult>(
         MaterialPageRoute(
           builder: (_) => QuizTakingPage(
               topic: widget.topic,
               questions: questions,
-              difficulty: difficulty),
+              difficulty: difficulty,
+              sessionId: sessionId),
         ),
       );
       if (result != null && mounted) {
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) =>
-                QuizResultPage(result: result, onSaved: widget.onQuizComplete),
+                QuizResultPage(
+                  result: result,
+                  onSaved: widget.onQuizComplete,
+                  onTokenBalanceChanged: widget.onTokenBalanceChanged,
+                ),
           ),
         );
       }
@@ -158,6 +174,16 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
                               )),
                             ],
                           ]),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Each quiz uses 25 tokens. A perfect 10/10 returns 13 tokens (net cost: 12).',
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 13,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           if (error != null)
                             Container(
                               width: double.infinity,

@@ -57,6 +57,12 @@ class _AuthPageState extends State<AuthPage> {
           'userName',
           user['name']?.toString() ?? 'Learner',
         );
+        final tokenBalance = int.tryParse(
+          (user['tokenBalance'] ?? user['token_balance'])?.toString() ?? '',
+        );
+        if (tokenBalance != null) {
+          await prefs.setInt('tokenBalance', tokenBalance);
+        }
         await widget.onSuccess(user);
         if (mounted) Navigator.of(context).pop();
       } else {

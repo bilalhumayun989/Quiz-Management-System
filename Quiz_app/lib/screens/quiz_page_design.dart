@@ -16,10 +16,12 @@ class QuizTakingPage extends StatefulWidget {
       {super.key,
       required this.topic,
       required this.questions,
-      this.difficulty = 'Intermediate'});
+      this.difficulty = 'Intermediate',
+      this.sessionId});
   final String topic;
   final List<QuizQuestion> questions;
   final String difficulty;
+  final String? sessionId;
 
   @override
   State<QuizTakingPage> createState() => _QuizTakingPageState();
@@ -62,6 +64,7 @@ class _QuizTakingPageState extends State<QuizTakingPage> {
       answers:
           List.generate(widget.questions.length, (index) => answers[index]),
       difficulty: widget.difficulty,
+      sessionId: widget.sessionId,
     ));
   }
 

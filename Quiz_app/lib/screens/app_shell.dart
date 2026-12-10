@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,19 +19,47 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int selectedTab = 0;
   bool signedIn = false;
   String? userId;
   String? userName;
+  int? tokenBalance;
   Map<String, dynamic>? dashboardStats;
   List<dynamic> history = [];
   Map<String, dynamic>? profile;
+  Timer? _dailyRefreshTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _restoreSession();
+  }
+
+  @override
+  void dispose() {
+    _dailyRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && signedIn) {
+      _refreshUserData();
+    }
+  }
+
+  void _scheduleDailyTokenRefresh() {
+    _dailyRefreshTimer?.cancel();
+    final now = DateTime.now().toUtc();
+    final nextUtcDay = DateTime.utc(now.year, now.month, now.day + 1);
+    _dailyRefreshTimer = Timer(nextUtcDay.difference(now), () async {
+      if (!mounted || !signedIn) return;
+      await _refreshUserData();
+      if (mounted && signedIn) _scheduleDailyTokenRefresh();
+    });
   }
 
   Future<void> _restoreSession() async {
@@ -38,31 +68,63 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       userId = prefs.getString('userId');
       userName = prefs.getString('userName');
+      tokenBalance = prefs.getInt('tokenBalance') ?? 50;
       signedIn = prefs.getString('token') != null && userId != null;
     });
-    if (signedIn) _refreshUserData();
+    if (signedIn) {
+      _refreshUserData();
+      _scheduleDailyTokenRefresh();
+    }
   }
 
   Future<void> _refreshUserData() async {
     final id = userId;
     if (!signedIn || id == null) return;
+
+    try {
+      final profileData = Map<String, dynamic>.from(
+        await QuizApi.get('/api/auth/profile') as Map,
+      );
+      final refreshedBalance = int.tryParse(
+        (profileData['tokenBalance'] ?? profileData['token_balance'])
+                ?.toString() ??
+            '',
+      );
+      if (!mounted) return;
+      setState(() {
+        profile = profileData;
+        userName = profileData['name']?.toString() ?? userName;
+        if (refreshedBalance != null) tokenBalance = refreshedBalance;
+      });
+      if (refreshedBalance != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('tokenBalance', refreshedBalance);
+      }
+    } catch (_) {
+      // Keep the last known balance visible if the profile request fails.
+    }
+
     try {
       final values = await Future.wait([
         QuizApi.get('/api/result/dashboard-stats/$id'),
         QuizApi.get('/api/result/results/$id'),
-        QuizApi.get('/api/auth/profile'),
       ]);
       if (!mounted) return;
       setState(() {
         dashboardStats = Map<String, dynamic>.from(values[0] as Map);
         history = values[1] as List<dynamic>;
-        profile = Map<String, dynamic>.from(values[2] as Map);
-        userName = profile?['name']?.toString() ?? userName;
       });
     } catch (_) {
       // Keep the app usable if statistics are temporarily unavailable.
     }
-}
+  }
+
+  void _setTokenBalance(int balance) {
+    if (mounted) setState(() => tokenBalance = balance);
+    unawaited(SharedPreferences.getInstance().then<void>((prefs) async {
+      await prefs.setInt('tokenBalance', balance);
+    }));
+  }
 
   Future<void> _signedIn(Map<String, dynamic> user) async {
     if (!mounted) return;
@@ -70,20 +132,27 @@ class _AppShellState extends State<AppShell> {
       signedIn = true;
       userId = user['_id']?.toString();
       userName = user['name']?.toString();
+      tokenBalance = int.tryParse(
+        (user['tokenBalance'] ?? user['token_balance'])?.toString() ?? '',
+      ) ?? tokenBalance ?? 50;
     });
     await _refreshUserData();
+    _scheduleDailyTokenRefresh();
   }
 
   Future<void> _signOut() async {
+    _dailyRefreshTimer?.cancel();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('token');
     await prefs.remove('userId');
     await prefs.remove('userName');
+    await prefs.remove('tokenBalance');
     if (!mounted) return;
     setState(() {
       signedIn = false;
       userId = null;
       userName = null;
+      tokenBalance = null;
       dashboardStats = null;
       history = [];
       profile = null;
@@ -92,7 +161,11 @@ class _AppShellState extends State<AppShell> {
 
   void openTopic(String topic) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => TopicPreviewPage(topic: topic, onQuizComplete: _refreshUserData),
+      builder: (_) => TopicPreviewPage(
+        topic: topic,
+        onQuizComplete: _refreshUserData,
+        onTokenBalanceChanged: _setTokenBalance,
+      ),
     ));
   }
 
@@ -101,10 +174,10 @@ class _AppShellState extends State<AppShell> {
     if (!signedIn) return WelcomePageScreen(onSignedIn: _signedIn);
 
     final pages = [
-      HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats),
-      TopicListPage(onTopic: openTopic),
-      ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData),
-      ProfilePage(signedIn: true, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut),
+      HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats, tokenBalance: tokenBalance),
+      TopicListPage(onTopic: openTopic, tokenBalance: tokenBalance),
+      ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData, tokenBalance: tokenBalance),
+      ProfilePage(signedIn: true, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, tokenBalance: tokenBalance),
     ];
 
     return Scaffold(

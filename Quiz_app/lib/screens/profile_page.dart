@@ -15,6 +15,7 @@ class ProfilePage extends StatelessWidget {
     required this.onProfileUpdated,
     required this.onAuth,
     required this.onSignOut,
+    this.tokenBalance,
   });
 
   final bool signedIn;
@@ -25,6 +26,7 @@ class ProfilePage extends StatelessWidget {
   final Future<void> Function() onProfileUpdated;
   final VoidCallback onAuth;
   final Future<void> Function() onSignOut;
+  final int? tokenBalance;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,10 @@ class ProfilePage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 22),
         children: [
-          const AppPageHeader(),
+          AppPageHeader(
+            tokenBalance: tokenBalance ??
+                int.tryParse(profile?['tokenBalance']?.toString() ?? ''),
+          ),
           const SizedBox(height: 12),
           Row(children: [
             const Expanded(child: Text('Profile', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900))),

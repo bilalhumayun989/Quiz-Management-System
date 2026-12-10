@@ -1,6 +1,12 @@
 const express = require("express");
+const crypto = require("crypto");
 const router = express.Router();
 const openai = require("../config/gen"); // OpenAI instance
+const auth = require("../middleware/auth");
+const { pool } = require("../config/db");
+const User = require("../models/User");
+
+const QUIZ_TOKEN_COST = 25;
 
 const DIFFICULTIES = ["Beginner", "Intermediate", "Advanced"];
 
@@ -27,7 +33,49 @@ Return ONLY valid JSON in the following format:
 `;
 }
 
-router.post("/", async (req, res) => {
+async function chargeAndCreateSession(userId, topic, difficulty, questions) {
+  const client = await pool.connect();
+  const sessionId = crypto.randomUUID();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `UPDATE users SET token_balance = 50,
+       token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
+       WHERE id = $1 AND token_refresh_date < (NOW() AT TIME ZONE 'UTC')::DATE`,
+      [userId],
+    );
+    const { rows } = await client.query(
+      `UPDATE users SET token_balance = token_balance - $1
+       WHERE id = $2 AND token_balance >= $1
+       RETURNING token_balance`,
+      [QUIZ_TOKEN_COST, userId],
+    );
+    if (!rows.length) {
+      const error = new Error("You need 25 tokens to generate a quiz.");
+      error.code = "INSUFFICIENT_TOKENS";
+      throw error;
+    }
+    await client.query(
+      `INSERT INTO quiz_sessions (id, user_id, topic, difficulty, questions, token_cost)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
+      [sessionId, userId, topic, difficulty, JSON.stringify(questions), QUIZ_TOKEN_COST],
+    );
+    await client.query("COMMIT");
+    return { sessionId, tokenBalance: Number(rows[0].token_balance) };
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function hasQuizTokens(userId) {
+  const tokenBalance = await User.refreshDailyTokens(userId);
+  return tokenBalance !== null && tokenBalance >= QUIZ_TOKEN_COST;
+}
+
+router.post("/", auth, async (req, res) => {
   const { topic } = req.body;
   const difficulty = DIFFICULTIES.find(
     (level) => level.toLowerCase() === String(req.body.difficulty || "Intermediate").trim().toLowerCase()
@@ -41,6 +89,9 @@ router.post("/", async (req, res) => {
   }
 
   try {
+    if (!(await hasQuizTokens(req.user.id))) {
+      return res.status(402).json({ error: "You need 25 tokens to generate a quiz.", code: "INSUFFICIENT_TOKENS" });
+    }
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: buildQuestionPrompt(topic, difficulty, 10) }],
@@ -55,16 +106,23 @@ router.post("/", async (req, res) => {
     const jsonString = text.slice(jsonStart, jsonEnd);
 
     const questions = JSON.parse(jsonString);
-
-    res.json({ questions, difficulty });
+    if (!Array.isArray(questions) || questions.length !== 10) {
+      return res.status(502).json({ error: "Could not generate a complete 10-question quiz. Please retry." });
+    }
+    const session = await chargeAndCreateSession(req.user.id, topic, difficulty, questions);
+    res.json({ questions, difficulty, ...session });
   } catch (err) {
+    if (err.code === "INSUFFICIENT_TOKENS") {
+      return res.status(402).json({ error: err.message, code: err.code });
+    }
     console.error("OpenAI Error:", err);
     res.status(500).json({ error: "Failed to generate questions" });
   }
 });
 
-router.post("/more", async (req, res) => {
-  const { topic, exclude = [] } = req.body;
+router.post("/more", auth, async (req, res) => {
+  const { topic } = req.body;
+  const exclude = Array.isArray(req.body.exclude) ? req.body.exclude : [];
   const difficulty = DIFFICULTIES.find(
     (level) => level.toLowerCase() === String(req.body.difficulty || "Intermediate").trim().toLowerCase()
   );
@@ -77,6 +135,9 @@ router.post("/more", async (req, res) => {
   }
 
   try {
+    if (!(await hasQuizTokens(req.user.id))) {
+      return res.status(402).json({ error: "You need 25 tokens to generate a quiz.", code: "INSUFFICIENT_TOKENS" });
+    }
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: buildQuestionPrompt(topic, difficulty, 15, exclude) }],
@@ -96,8 +157,16 @@ router.post("/more", async (req, res) => {
       (q) => !exclude.includes(q.question.trim())
     );
 
-    res.json({ questions: newQuestions.slice(0, 10), difficulty });
+    const questions = newQuestions.slice(0, 10);
+    if (questions.length !== 10) {
+      return res.status(502).json({ error: "Could not generate 10 new questions. Please retry." });
+    }
+    const session = await chargeAndCreateSession(req.user.id, topic, difficulty, questions);
+    res.json({ questions, difficulty, ...session });
   } catch (err) {
+    if (err.code === "INSUFFICIENT_TOKENS") {
+      return res.status(402).json({ error: err.message, code: err.code });
+    }
     console.error("OpenAI Error:", err);
     res.status(500).json({ error: "Failed to generate new questions" });
   }

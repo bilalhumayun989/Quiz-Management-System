@@ -6,9 +6,11 @@ class QuizSessionResult {
     required this.questions,
     required this.answers,
     this.difficulty = 'Intermediate',
+    this.sessionId,
   });
   final String topic;
   final String difficulty;
+  final String? sessionId;
   final List<QuizQuestion> questions;
   final List<String?> answers;
   int get score => questions

@@ -136,12 +136,12 @@ router.post('/signup', validateSignup, async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create user
-    await User.create({
+    const user = await User.create({
       name,
       email,
       password: hashedPassword
     });
-    res.status(201).json({ message: "User registered successfully" });
+    res.status(201).json({ message: "User registered successfully", tokenBalance: user.tokenBalance });
 
   } catch (error) {
     console.error("Signup error:", error);
@@ -160,12 +160,14 @@ const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch)
       return res.status(400).json({ message: 'Invalid email or password' });
 
+    user.tokenBalance = await User.refreshDailyTokens(user._id);
+
     const token = jwt.sign({ id: user._id }, 'your_jwt_secret', { expiresIn: '7d' });
 
     res.json({
       message: 'Login successful',
       token,
-      user: { _id: user._id, name: user.name, email: user.email }
+      user: { _id: user._id, name: user.name, email: user.email, tokenBalance: user.tokenBalance }
     });
   } catch (err) {
     console.error(err);
@@ -205,6 +207,7 @@ const upload = multer({
 // GET Profile
 router.get('/profile', auth, async (req, res) => {
   try {
+    await User.refreshDailyTokens(req.user.id);
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 

@@ -15,10 +15,13 @@ class QuizApi {
     String path,
     Map<String, dynamic> body,
   ) async {
+    final token = await _token();
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null) headers['Authorization'] = 'Bearer $token';
     final response = await http
         .post(
           uri(path),
-          headers: {'Content-Type': 'application/json'},
+          headers: headers,
           body: jsonEncode(body),
         )
         .timeout(const Duration(seconds: 45));

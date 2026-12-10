@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,26 +19,60 @@ class QuizResultPage extends StatefulWidget {
     super.key,
     required this.result,
     required this.onSaved,
+    required this.onTokenBalanceChanged,
   });
   final QuizSessionResult result;
   final Future<void> Function() onSaved;
+  final ValueChanged<int> onTokenBalanceChanged;
   @override
   State<QuizResultPage> createState() => _QuizResultPageState();
 }
 
 class _QuizResultPageState extends State<QuizResultPage> {
   bool saving = false, saved = false;
+  bool settlingTokens = false;
   String? error;
+  String? tokenError;
+  int? tokenBalance;
+  int? tokenRefund;
   String? displayName;
 
   @override
   void initState() {
     super.initState();
+    _settleTokens();
     SharedPreferences.getInstance().then((prefs) {
       final name = prefs.getString('userName')?.trim();
       if (!mounted || name == null || name.isEmpty) return;
       setState(() => displayName = name.split(' ').first);
     });
+  }
+
+  Future<void> _settleTokens() async {
+    final sessionId = widget.result.sessionId;
+    if (sessionId == null || sessionId.isEmpty || settlingTokens) return;
+    setState(() {
+      settlingTokens = true;
+      tokenError = null;
+    });
+    try {
+      final settlement = await QuizApi.post('/api/result/complete', {
+        'sessionId': sessionId,
+        'answers': widget.result.answers,
+      });
+      if (!mounted) return;
+      setState(() {
+        tokenBalance = int.tryParse(settlement['tokenBalance'].toString());
+        tokenRefund = int.tryParse(settlement['tokenRefund'].toString()) ?? 0;
+      });
+      final balance = tokenBalance;
+      if (balance != null) widget.onTokenBalanceChanged(balance);
+      unawaited(widget.onSaved());
+    } catch (e) {
+      if (mounted) setState(() => tokenError = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => settlingTokens = false);
+    }
   }
 
   Future<void> _save() async {
@@ -57,7 +93,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
         'correctAnswers': widget.result.correctAnswers,
         'wrongAnswers': widget.result.wrongAnswers,
       });
-      await widget.onSaved();
+      unawaited(widget.onSaved());
       if (mounted) setState(() => saved = true);
       if (mounted)
         ScaffoldMessenger.of(
@@ -92,20 +128,31 @@ class _QuizResultPageState extends State<QuizResultPage> {
           .toList();
       if (questions.isEmpty)
         throw Exception('No more questions are available for this topic.');
+      final sessionId = data['sessionId']?.toString();
+      if (sessionId == null || sessionId.isEmpty) {
+        throw Exception('The server did not create a paid quiz session. Please try again.');
+      }
+      final balance = int.tryParse(data['tokenBalance']?.toString() ?? '');
+      if (balance != null) widget.onTokenBalanceChanged(balance);
+      unawaited(widget.onSaved());
       if (!mounted) return;
       final next = await Navigator.of(context).push<QuizSessionResult>(
         MaterialPageRoute(
           builder: (_) => QuizTakingPage(
               topic: widget.result.topic,
               questions: questions,
-              difficulty: widget.result.difficulty),
+              difficulty: widget.result.difficulty,
+              sessionId: sessionId),
         ),
       );
       if (next != null && mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) =>
-                QuizResultPage(result: next, onSaved: widget.onSaved),
+            builder: (_) => QuizResultPage(
+              result: next,
+              onSaved: widget.onSaved,
+              onTokenBalanceChanged: widget.onTokenBalanceChanged,
+            ),
           ),
         );
       }
@@ -248,6 +295,37 @@ class _QuizResultPageState extends State<QuizResultPage> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: ink, fontSize: 15, fontWeight: FontWeight.w600)),
+            if (result.sessionId != null) ...[
+              const SizedBox(height: 13),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: ink, width: 1.1),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.bolt_rounded, color: ink, size: 21),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      tokenError != null
+                          ? 'Could not update token balance.'
+                          : settlingTokens
+                              ? 'Updating token balance…'
+                              : tokenRefund != null && tokenRefund! > 0
+                                  ? 'Perfect score! Net cost: 12 tokens.'
+                                  : 'Quiz cost: 25 tokens.',
+                      style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  if (tokenError != null)
+                    TextButton(onPressed: settlingTokens ? null : _settleTokens, child: const Text('Retry'))
+                  else
+                    Text(tokenBalance == null ? '…' : '${tokenBalance!} left', style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900)),
+                ]),
+              ),
+            ],
             const SizedBox(height: 18),
             Center(
               child: SizedBox(

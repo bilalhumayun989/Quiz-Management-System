@@ -4,13 +4,36 @@ import '../theme/app_theme.dart';
 import 'brand_lockup.dart';
 
 class AppPageHeader extends StatelessWidget {
-  const AppPageHeader({super.key});
+  const AppPageHeader({super.key, this.tokenBalance});
+
+  final int? tokenBalance;
 
   @override
   Widget build(BuildContext context) => Row(
         children: [
           const BrandLockup(),
           const Spacer(),
+          Tooltip(
+            message: 'Quiz tokens · refresh to 50 each day',
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFD43B),
+                border: Border.all(color: ink, width: 1.5),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.bolt_rounded, color: ink, size: 17),
+                const SizedBox(width: 3),
+                Text(
+                  tokenBalance?.toString() ?? '—',
+                  style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 8),
           Container(
             width: 34,
             height: 34,
