@@ -127,7 +127,7 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
           }
         } catch (error) {
           if (mounted) {
-            setState(() => _message = error.toString().replaceFirst('Exception: ', ''));
+            setState(() => _message = QuizApi.userMessage(error));
           }
         }
       } else {

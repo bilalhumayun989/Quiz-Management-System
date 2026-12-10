@@ -29,6 +29,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Map<String, dynamic>? dashboardStats;
   List<dynamic> history = [];
   Map<String, dynamic>? profile;
+  String? apiStatusMessage;
   Timer? _dailyRefreshTimer;
 
   @override
@@ -81,6 +82,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Future<void> _refreshUserData() async {
     final id = userId;
     if (!signedIn || id == null) return;
+    var requestFailed = false;
 
     try {
       final profileData = Map<String, dynamic>.from(
@@ -102,7 +104,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         await prefs.setInt('tokenBalance', refreshedBalance);
       }
     } catch (_) {
-      // Keep the last known balance visible if the profile request fails.
+      requestFailed = true;
     }
 
     try {
@@ -116,7 +118,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         history = values[1] as List<dynamic>;
       });
     } catch (_) {
-      // Keep the app usable if statistics are temporarily unavailable.
+      requestFailed = true;
+    }
+
+    if (mounted) {
+      setState(() {
+        apiStatusMessage = requestFailed
+            ? 'Could not refresh from the server. Showing saved information; check your connection and retry.'
+            : null;
+      });
     }
   }
 
@@ -182,7 +192,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     ];
 
     return Scaffold(
-      body: IndexedStack(index: selectedTab, children: pages),
+      body: Column(
+        children: [
+          if (apiStatusMessage != null)
+            MaterialBanner(
+              backgroundColor: const Color(0xFFFFE8B2),
+              content: Text(apiStatusMessage!),
+              actions: [
+                TextButton(
+                  onPressed: _refreshUserData,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          Expanded(child: IndexedStack(index: selectedTab, children: pages)),
+        ],
+      ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -69,7 +69,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
       if (balance != null) widget.onTokenBalanceChanged(balance);
       unawaited(widget.onSaved());
     } catch (e) {
-      if (mounted) setState(() => tokenError = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => tokenError = QuizApi.userMessage(e));
     } finally {
       if (mounted) setState(() => settlingTokens = false);
     }
@@ -101,7 +101,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
         ).showSnackBar(const SnackBar(content: Text('Quiz result saved.')));
     } catch (e) {
       if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => error = QuizApi.userMessage(e));
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -158,7 +158,7 @@ class _QuizResultPageState extends State<QuizResultPage> {
       }
     } catch (e) {
       if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => error = QuizApi.userMessage(e));
     } finally {
       if (mounted) setState(() => saving = false);
     }

@@ -304,7 +304,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => error = QuizApi.userMessage(e));
       }
     } finally {
       if (mounted) setState(() => saving = false);

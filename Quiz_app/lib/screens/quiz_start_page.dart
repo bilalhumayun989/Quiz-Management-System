@@ -83,7 +83,7 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
       }
     } catch (e) {
       if (mounted)
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => error = QuizApi.userMessage(e));
     } finally {
       if (mounted) setState(() => loading = false);
     }

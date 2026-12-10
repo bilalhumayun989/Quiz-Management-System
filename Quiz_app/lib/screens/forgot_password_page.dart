@@ -64,7 +64,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      final details = e.toString().replaceFirst('Exception: ', '');
+      final details = QuizApi.userMessage(e);
       final lowerDetails = details.toLowerCase();
       final cannotConnect = lowerDetails.contains('xmlhttprequest') ||
           lowerDetails.contains('connection timed out') ||
@@ -114,7 +114,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       });
     } catch (e) {
       if (mounted) {
-        setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+        setState(() => error = QuizApi.userMessage(e));
       }
     } finally {
       if (mounted) setState(() => loading = false);
