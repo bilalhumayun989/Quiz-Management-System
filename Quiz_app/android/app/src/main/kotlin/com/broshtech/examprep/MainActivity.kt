@@ -1,4 +1,4 @@
-package com.example.quiz_app
+package com.broshtech.examprep
 
 import io.flutter.embedding.android.FlutterActivity
 

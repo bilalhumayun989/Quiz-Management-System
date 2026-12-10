@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.quiz_app"
+    namespace = "com.broshtech.examprep"
     compileSdk = flutter.compileSdkVersion
     buildToolsVersion = "36.0.0"
     ndkVersion = flutter.ndkVersion
@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.quiz_app"
+        applicationId = "com.broshtech.examprep"
         manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
