@@ -4,6 +4,7 @@ import '../core/quiz_api.dart';
 import '../ads/rewarded_token_card.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../purchases/go_premium_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({
@@ -90,6 +91,25 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
+          if (signedIn)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: isPremium
+                    ? Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: const Color(0xFFFFD43B), border: Border.all(color: ink, width: 1.2), borderRadius: BorderRadius.circular(10)),
+                        child: const Row(children: [Icon(Icons.workspace_premium_rounded, color: ink), SizedBox(width: 8), Expanded(child: Text('Premium active · 125 daily tokens · no banner ads', style: TextStyle(color: ink, fontWeight: FontWeight.w800)))]),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GoPremiumPage())),
+                        icon: const Icon(Icons.workspace_premium_rounded),
+                        label: const Text('Get Premium · 125 daily tokens · no banner ads'),
+                        style: OutlinedButton.styleFrom(foregroundColor: ink, backgroundColor: const Color(0xFFFFD43B), side: const BorderSide(color: ink, width: 1.2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                      ),
+              ),
+            ),
           Row(children: [
             Expanded(child: _ProfileStat(value: '${stats?['totalQuizzes'] ?? 0}', label: 'Quizzes', color: const Color(0xFF83BFFF))),
             const SizedBox(width: 7),

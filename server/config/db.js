@@ -36,6 +36,8 @@ async function connectDB() {
         location TEXT,
         image TEXT,
         is_premium BOOLEAN NOT NULL DEFAULT FALSE,
+        premium_lifetime BOOLEAN NOT NULL DEFAULT FALSE,
+        premium_expires_at TIMESTAMPTZ,
         token_balance INTEGER NOT NULL DEFAULT 50 CHECK (token_balance >= 0),
         token_refresh_date DATE NOT NULL DEFAULT ((NOW() AT TIME ZONE 'UTC')::DATE),
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -44,6 +46,19 @@ async function connectDB() {
     `);
     await client.query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN NOT NULL DEFAULT FALSE
+    `);
+    await client.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_lifetime BOOLEAN NOT NULL DEFAULT FALSE');
+    await client.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_expires_at TIMESTAMPTZ');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS play_purchases (
+        purchase_token TEXT PRIMARY KEY,
+        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL,
+        purchase_type TEXT NOT NULL CHECK (purchase_type IN ('subscription', 'one_time')),
+        active BOOLEAN NOT NULL DEFAULT FALSE,
+        expires_at TIMESTAMPTZ,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
     `);
     await client.query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS token_balance INTEGER NOT NULL DEFAULT 50

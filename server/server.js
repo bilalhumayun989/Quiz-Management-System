@@ -20,6 +20,7 @@ app.get('/', (req, res) => {
 app.use('/api/questions', questionRoute);
 app.use('/api/result', require('./routes/quizResult'));
 app.use('/api/ads', require('./routes/adRewards'));
+app.use('/api/premium', require('./routes/premiumRoutes'));
 const PORT = process.env.PORT || 5005;
 
 connectDB()

@@ -39,7 +39,16 @@ Review this copy against the finished app before submitting. Only claim features
 
 The daily refill sets the balance to the account's daily amount; it does not add another 50 or 125 to the previous balance. Each ad adds 16 immediately with no cap, so a balance can exceed the daily amount. At the next UTC-day refill, the balance resets to 50 or 125. The existing quiz cost (25 tokens) and perfect-score refund (13 tokens) stay the same. Free and premium accounts use the same ad reward.
 
-Premium status is stored in the server's `users.is_premium` field and defaults to `false`. The project does not yet include an in-app purchase or subscription-verification flow. Before selling premium access, connect a trusted payment verification process that updates this server-side field; do not let the client grant itself premium status. For local development only, a trusted database operator can mark a test account premium with:
+Premium access is granted only after the server verifies a Google Play purchase. It includes 125 daily tokens and hides dashboard banner ads; the same rewarded ads still add 16 tokens. The app supports `premium_lifetime` (one-time), `premium_monthly`, and `premium_yearly` (subscriptions). Create these exact IDs as active products in Google Play Console. Configure the server with a Google service account that has Play Console access:
+
+```env
+GOOGLE_PLAY_PACKAGE_NAME=com.broshtech.examprep
+GOOGLE_PLAY_SERVICE_ACCOUNT_JSON={"type":"service_account", ...}
+```
+
+Keep the service account JSON secret on the server. The server checks stored purchases with the Google Play Developer API whenever the authenticated app requests premium status; expiry and refunds are reflected on the next status refresh. Existing `is_premium` remains available for trusted administrative grants. A restore action replays Play-owned purchases to the server.
+
+For local development only, a trusted database operator can still mark an account premium with:
 
 ```sql
 UPDATE users

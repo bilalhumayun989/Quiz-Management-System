@@ -39,7 +39,7 @@ async function chargeAndCreateSession(userId, topic, difficulty, questions) {
   try {
     await client.query("BEGIN");
     await client.query(
-      `UPDATE users SET token_balance = CASE WHEN is_premium THEN 125 ELSE 50 END,
+      `UPDATE users SET token_balance = CASE WHEN (is_premium OR premium_lifetime OR premium_expires_at > NOW()) THEN 125 ELSE 50 END,
        token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
        WHERE id = $1 AND token_refresh_date < (NOW() AT TIME ZONE 'UTC')::DATE`,
       [userId],

@@ -18,6 +18,7 @@ class HomePage extends StatelessWidget {
     required this.signedIn,
     required this.userName,
     required this.stats,
+    this.isPremium = false,
     this.tokenBalance,
   });
 
@@ -27,6 +28,7 @@ class HomePage extends StatelessWidget {
   final bool signedIn;
   final String? userName;
   final Map<String, dynamic>? stats;
+  final bool isPremium;
   final int? tokenBalance;
 
   @override
@@ -128,9 +130,11 @@ class HomePage extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 14),
-          const BannerAdWidget(),
-          const SizedBox(height: 14),
+          if (!isPremium) ...[
+            const SizedBox(height: 14),
+            const BannerAdWidget(),
+            const SizedBox(height: 14),
+          ],
           SectionTitle(
             title: 'Popular quizzes',
             action: 'See all',
