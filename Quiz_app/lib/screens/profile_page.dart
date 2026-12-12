@@ -9,6 +9,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
     required this.signedIn,
+    this.isPremium = false,
     required this.userId,
     required this.userName,
     required this.profile,
@@ -23,6 +24,7 @@ class ProfilePage extends StatelessWidget {
   });
 
   final bool signedIn;
+  final bool isPremium;
   final String? userId;
   final String? userName;
   final Map<String, dynamic>? profile;
@@ -80,7 +82,7 @@ class ProfilePage extends StatelessWidget {
                         style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 4),
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(10)), child: Text(signedIn ? 'Quiz explorer' : 'Guest learner', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))),
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(10)), child: Text(signedIn ? (isPremium ? 'Premium learner' : 'Quiz explorer') : 'Guest learner', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))),
                     ],
                   ),
                 ),

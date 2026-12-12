@@ -57,6 +57,7 @@ class _AuthPageState extends State<AuthPage> {
           'userName',
           user['name']?.toString() ?? 'Learner',
         );
+        await prefs.setBool('isPremium', user['isPremium'] == true);
         final tokenBalance = int.tryParse(
           (user['tokenBalance'] ?? user['token_balance'])?.toString() ?? '',
         );

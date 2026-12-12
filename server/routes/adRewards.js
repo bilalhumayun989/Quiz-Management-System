@@ -4,7 +4,7 @@ const auth = require('../middleware/auth');
 const { pool } = require('../config/db');
 
 const router = express.Router();
-const TOKEN_REWARD = 25;
+const TOKEN_REWARD = 16;
 const TEST_REWARDED_UNITS = new Set([
   'ca-app-pub-3940256099942544/5224354917',
   'ca-app-pub-3940256099942544/1712485313',

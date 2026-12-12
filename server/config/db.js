@@ -35,11 +35,15 @@ async function connectDB() {
         phone TEXT,
         location TEXT,
         image TEXT,
+        is_premium BOOLEAN NOT NULL DEFAULT FALSE,
         token_balance INTEGER NOT NULL DEFAULT 50 CHECK (token_balance >= 0),
         token_refresh_date DATE NOT NULL DEFAULT ((NOW() AT TIME ZONE 'UTC')::DATE),
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
+    `);
+    await client.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN NOT NULL DEFAULT FALSE
     `);
     await client.query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS token_balance INTEGER NOT NULL DEFAULT 50
@@ -66,10 +70,20 @@ async function connectDB() {
       CREATE TABLE IF NOT EXISTS ad_reward_transactions (
         transaction_id TEXT PRIMARY KEY,
         user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-        amount INTEGER NOT NULL CHECK (amount = 25),
+        amount INTEGER NOT NULL CHECK (amount > 0),
         ad_unit TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
+    `);
+    // Older versions restricted reward transactions to a fixed amount. Keep
+    // historical transactions while allowing the current 16-token grant.
+    await client.query(`
+      ALTER TABLE ad_reward_transactions
+      DROP CONSTRAINT IF EXISTS ad_reward_transactions_amount_check
+    `);
+    await client.query(`
+      ALTER TABLE ad_reward_transactions
+      ADD CONSTRAINT ad_reward_transactions_amount_check CHECK (amount > 0)
     `);
     await client.query('CREATE INDEX IF NOT EXISTS quiz_sessions_user_created_idx ON quiz_sessions(user_id, created_at DESC)');
     await client.query(`

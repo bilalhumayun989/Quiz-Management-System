@@ -30,6 +30,25 @@ BroshTech ExamPrep helps learners build knowledge with short, focused quizzes. E
 
 Review this copy against the finished app before submitting. Only claim features that are available and working in the submitted version.
 
+## Token rules
+
+| Account type | Daily UTC refill | Rewarded ad | Balance cap |
+| --- | ---: | ---: | --- |
+| Free | 50 tokens | +16 tokens per verified reward | None |
+| Premium | 125 tokens | +16 tokens per verified reward | None |
+
+The daily refill sets the balance to the account's daily amount; it does not add another 50 or 125 to the previous balance. Each ad adds 16 immediately with no cap, so a balance can exceed the daily amount. At the next UTC-day refill, the balance resets to 50 or 125. The existing quiz cost (25 tokens) and perfect-score refund (13 tokens) stay the same. Free and premium accounts use the same ad reward.
+
+Premium status is stored in the server's `users.is_premium` field and defaults to `false`. The project does not yet include an in-app purchase or subscription-verification flow. Before selling premium access, connect a trusted payment verification process that updates this server-side field; do not let the client grant itself premium status. For local development only, a trusted database operator can mark a test account premium with:
+
+```sql
+UPDATE users
+SET is_premium = TRUE,
+    token_balance = 125,
+    token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
+WHERE email = LOWER('test-account@example.com');
+```
+
 ## Assets and test account to prepare
 
 - **App icon:** the Android launcher icon is currently stored in the mipmap folders listed above. Prepare a clean, high-resolution 512 × 512 PNG for the Play Store listing, and make sure it matches the icon shown in the app.

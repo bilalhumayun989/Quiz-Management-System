@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../ads/banner_ad_widget.dart';
 import '../core/quiz_api.dart';
 import '../theme/app_theme.dart';
 import 'explore_page.dart';
@@ -23,6 +22,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int selectedTab = 0;
   bool signedIn = false;
+  bool isPremium = false;
   String? userId;
   String? userName;
   int? tokenBalance;
@@ -70,8 +70,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     setState(() {
       userId = prefs.getString('userId');
       userName = prefs.getString('userName');
-      tokenBalance = prefs.getInt('tokenBalance') ?? 50;
       signedIn = prefs.getString('token') != null && userId != null;
+      isPremium = prefs.getBool('isPremium') ?? false;
+      tokenBalance = prefs.getInt('tokenBalance') ?? (isPremium ? 125 : 50);
     });
     if (signedIn) {
       _refreshUserData();
@@ -96,12 +97,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         profile = profileData;
+        isPremium = profileData['isPremium'] == true;
         userName = profileData['name']?.toString() ?? userName;
         if (refreshedBalance != null) tokenBalance = refreshedBalance;
       });
       if (refreshedBalance != null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('tokenBalance', refreshedBalance);
+        await prefs.setBool('isPremium', isPremium);
       }
     } catch (_) {
       requestFailed = true;
@@ -143,9 +146,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       signedIn = true;
       userId = user['_id']?.toString();
       userName = user['name']?.toString();
+      isPremium = user['isPremium'] == true;
       tokenBalance = int.tryParse(
         (user['tokenBalance'] ?? user['token_balance'])?.toString() ?? '',
-      ) ?? tokenBalance ?? 50;
+      ) ?? tokenBalance ?? (isPremium ? 125 : 50);
     });
     await _refreshUserData();
     _scheduleDailyTokenRefresh();
@@ -158,12 +162,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     await prefs.remove('userId');
     await prefs.remove('userName');
     await prefs.remove('tokenBalance');
+    await prefs.remove('isPremium');
     if (!mounted) return;
     setState(() {
       signedIn = false;
       userId = null;
       userName = null;
       tokenBalance = null;
+      isPremium = false;
       dashboardStats = null;
       history = [];
       profile = null;
@@ -174,8 +180,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => TopicPreviewPage(
         topic: topic,
+        userId: userId,
+        tokenBalance: tokenBalance,
         onQuizComplete: _refreshUserData,
         onTokenBalanceChanged: _setTokenBalance,
+        onTokenBalanceRefresh: _refreshUserData,
       ),
     ));
   }
@@ -188,7 +197,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats, tokenBalance: tokenBalance),
       TopicListPage(onTopic: openTopic, tokenBalance: tokenBalance),
       ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData, tokenBalance: tokenBalance),
-      ProfilePage(signedIn: true, userId: userId, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, onTokenBalanceChanged: _setTokenBalance, onTokenBalanceRefresh: _refreshUserData, tokenBalance: tokenBalance),
+      ProfilePage(signedIn: true, isPremium: isPremium, userId: userId, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, onTokenBalanceChanged: _setTokenBalance, onTokenBalanceRefresh: _refreshUserData, tokenBalance: tokenBalance),
     ];
 
     return Scaffold(
@@ -211,7 +220,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BannerAdWidget(),
           _CurvedBottomNavigation(
             selectedIndex: selectedTab,
             onSelected: (index) => setState(() => selectedTab = index),

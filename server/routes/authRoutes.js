@@ -167,7 +167,13 @@ const isMatch = await bcrypt.compare(password, user.password);
     res.json({
       message: 'Login successful',
       token,
-      user: { _id: user._id, name: user.name, email: user.email, tokenBalance: user.tokenBalance }
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        isPremium: user.isPremium,
+        tokenBalance: user.tokenBalance,
+      }
     });
   } catch (err) {
     console.error(err);

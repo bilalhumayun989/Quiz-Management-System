@@ -25,7 +25,7 @@ router.post('/complete', auth, async (req, res) => {
     }
 
     await client.query(
-      `UPDATE users SET token_balance = 50,
+      `UPDATE users SET token_balance = CASE WHEN is_premium THEN 125 ELSE 50 END,
        token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
        WHERE id = $1 AND token_refresh_date < (NOW() AT TIME ZONE 'UTC')::DATE`,
       [req.user.id],

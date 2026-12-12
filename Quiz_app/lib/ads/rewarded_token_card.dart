@@ -32,6 +32,7 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
   bool _showing = false;
   String? _message;
   int? _balanceAtReward;
+  int? _displayBalance;
 
   bool get _isWeb => kIsWeb;
   bool get _canLoad => AdIds.isNativePlatform && widget.userId != null;
@@ -39,12 +40,16 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
   @override
   void initState() {
     super.initState();
+    _displayBalance = widget.tokenBalance;
     if (_canLoad) _loadAd();
   }
 
   @override
   void didUpdateWidget(covariant RewardedTokenCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.tokenBalance != oldWidget.tokenBalance) {
+      _displayBalance = widget.tokenBalance;
+    }
     if (widget.userId != oldWidget.userId && _canLoad && _ad == null) {
       _loadAd();
     }
@@ -56,6 +61,22 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
       _loading = true;
       _message = null;
     });
+    unawaited(_loadAdAfterInitialization());
+  }
+
+  Future<void> _loadAdAfterInitialization() async {
+    try {
+      await AdIds.initialize();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _message = 'Ads are temporarily unavailable. Please try again.';
+      });
+      debugPrint('Rewarded ad initialization failed: $error');
+      return;
+    }
+    if (!mounted) return;
     RewardedAd.load(
       adUnitId: AdIds.rewarded,
       request: const AdRequest(),
@@ -123,7 +144,10 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
           final balance = int.tryParse(result['tokenBalance']?.toString() ?? '');
           if (balance != null) widget.onBalanceChanged(balance);
           if (mounted) {
-            setState(() => _message = '25 tokens added.');
+            setState(() {
+              _displayBalance = balance ?? _displayBalance;
+              _message = '${AdIds.rewardTokens} tokens added.';
+            });
           }
         } catch (error) {
           if (mounted) {
@@ -132,7 +156,7 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
         }
       } else {
         // Live rewards are granted only by AdMob's signed server callback.
-        _balanceAtReward = widget.tokenBalance;
+        _balanceAtReward = _displayBalance ?? widget.tokenBalance ?? 0;
         unawaited(_refreshAfterServerReward());
       }
     });
@@ -144,13 +168,29 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
   Future<void> _refreshAfterServerReward() async {
     await Future<void>.delayed(const Duration(seconds: 2));
     for (var attempt = 0; attempt < 5 && mounted; attempt++) {
-      await widget.onRefresh();
-      if (!mounted) return;
-      final newBalance = widget.tokenBalance;
-      final initialBalance = _balanceAtReward;
-      if (initialBalance != null && newBalance != null && newBalance >= initialBalance + 25) {
-        if (mounted) setState(() => _message = '25 tokens added.');
-        return;
+      try {
+        await widget.onRefresh();
+        final profile = Map<String, dynamic>.from(
+          await QuizApi.get('/api/auth/profile') as Map,
+        );
+        final newBalance = int.tryParse(
+          (profile['tokenBalance'] ?? profile['token_balance'])?.toString() ?? '',
+        );
+        final initialBalance = _balanceAtReward ?? 0;
+        if (newBalance != null) {
+          widget.onBalanceChanged(newBalance);
+          if (newBalance >= initialBalance + AdIds.rewardTokens) {
+            if (mounted) {
+              setState(() {
+                _displayBalance = newBalance;
+                _message = '${AdIds.rewardTokens} tokens added.';
+              });
+            }
+            return;
+          }
+        }
+      } catch (error) {
+        debugPrint('Reward balance refresh failed: $error');
       }
       await Future<void>.delayed(const Duration(seconds: 2));
     }
@@ -190,7 +230,9 @@ class _RewardedTokenCardState extends State<RewardedTokenCard> {
           const SizedBox(width: 9),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Earn 25 tokens', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)),
+              Text('Earn ${AdIds.rewardTokens} tokens', style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)),
+              if (_displayBalance != null)
+                Text('Balance: $_displayBalance tokens', style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w800)),
               Text(
                 _isWeb ? 'Available in the Android or iOS app' : 'Watch a short ad to get tokens',
                 style: const TextStyle(color: ink, fontSize: 10, fontWeight: FontWeight.w600),

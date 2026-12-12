@@ -10,6 +10,7 @@ function mapUser(row) {
     phone: row.phone,
     location: row.location,
     image: row.image,
+    isPremium: Boolean(row.is_premium),
     tokenBalance: Number(row.token_balance ?? 50),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -20,7 +21,8 @@ const User = {
   async refreshDailyTokens(id) {
     const { rows: refreshed } = await pool.query(
       `UPDATE users
-       SET token_balance = 50, token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
+       SET token_balance = CASE WHEN is_premium THEN 125 ELSE 50 END,
+           token_refresh_date = (NOW() AT TIME ZONE 'UTC')::DATE
        WHERE id = $1 AND token_refresh_date < (NOW() AT TIME ZONE 'UTC')::DATE
        RETURNING token_balance`,
       [id],

@@ -14,7 +14,7 @@ class AppPageHeader extends StatelessWidget {
           const BrandLockup(),
           const Spacer(),
           Tooltip(
-            message: 'Quiz tokens · refresh to 50 each day',
+            message: 'Daily refill: 50 free or 125 premium tokens. Rewarded ads add 16 more.',
             child: Container(
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 9),

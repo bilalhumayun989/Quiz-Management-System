@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../ads/rewarded_token_card.dart';
 import '../core/quiz_api.dart';
 import '../models/quiz_question.dart';
 import '../models/quiz_session_result.dart';
@@ -17,12 +18,18 @@ class TopicPreviewPage extends StatefulWidget {
   const TopicPreviewPage({
     super.key,
     required this.topic,
+    required this.userId,
+    required this.tokenBalance,
     required this.onQuizComplete,
     required this.onTokenBalanceChanged,
+    required this.onTokenBalanceRefresh,
   });
   final String topic;
+  final String? userId;
+  final int? tokenBalance;
   final Future<void> Function() onQuizComplete;
   final ValueChanged<int> onTokenBalanceChanged;
+  final Future<void> Function() onTokenBalanceRefresh;
   @override
   State<TopicPreviewPage> createState() => _TopicPreviewPageState();
 }
@@ -184,6 +191,16 @@ class _TopicPreviewPageState extends State<TopicPreviewPage> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
+                          if ((widget.tokenBalance ?? 0) < 25 ||
+                              error?.toLowerCase().contains('25 tokens') == true) ...[
+                            const SizedBox(height: 12),
+                            RewardedTokenCard(
+                              userId: widget.userId,
+                              tokenBalance: widget.tokenBalance,
+                              onBalanceChanged: widget.onTokenBalanceChanged,
+                              onRefresh: widget.onTokenBalanceRefresh,
+                            ),
+                          ],
                           if (error != null)
                             Container(
                               width: double.infinity,

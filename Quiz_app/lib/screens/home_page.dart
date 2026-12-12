@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ads/banner_ad_widget.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -127,7 +128,9 @@ class HomePage extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
+          const BannerAdWidget(),
+          const SizedBox(height: 14),
           SectionTitle(
             title: 'Popular quizzes',
             action: 'See all',
