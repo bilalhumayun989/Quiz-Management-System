@@ -160,6 +160,24 @@ const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch)
       return res.status(400).json({ message: 'Invalid email or password' });
 
+    let accountRestored = false;
+    if (user.deletionRequestedAt) {
+      const deletionDate = new Date(user.deletionRequestedAt);
+      if (deletionDate.getTime() <= Date.now() - 14 * 24 * 60 * 60 * 1000) {
+        return res.status(410).json({ message: 'The 14-day recovery period has passed and this account is no longer available.' });
+      }
+      const restored = await pool.query(
+        `UPDATE users SET deletion_requested_at = NULL
+         WHERE id = $1 AND deletion_requested_at > NOW() - INTERVAL '14 days'
+         RETURNING id`,
+        [user._id],
+      );
+      if (!restored.rows.length) {
+        return res.status(410).json({ message: 'The 14-day recovery period has passed and this account is no longer available.' });
+      }
+      accountRestored = true;
+    }
+
     user.tokenBalance = await User.refreshDailyTokens(user._id);
 
     const token = jwt.sign({ id: user._id }, 'your_jwt_secret', { expiresIn: '7d' });
@@ -173,11 +191,31 @@ const isMatch = await bcrypt.compare(password, user.password);
         email: user.email,
         isPremium: user.isPremium,
         tokenBalance: user.tokenBalance,
-      }
+      },
+      accountRestored,
     });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+router.post('/delete-account', auth, async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `UPDATE users SET deletion_requested_at = NOW()
+       WHERE id = $1 AND deletion_requested_at IS NULL
+       RETURNING deletion_requested_at + INTERVAL '14 days' AS deletion_date`,
+      [req.user.id],
+    );
+    if (!rows.length) return res.status(404).json({ message: 'Account not found or deletion is already scheduled.' });
+    return res.json({
+      message: 'Account deletion is scheduled. Sign in again within 14 days to cancel and recover your account.',
+      deletionDate: rows[0].deletion_date,
+    });
+  } catch (error) {
+    console.error('Account deletion request failed:', error.message);
+    return res.status(500).json({ message: 'Could not schedule account deletion. Please try again.' });
   }
 });
 

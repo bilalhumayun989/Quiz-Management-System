@@ -50,6 +50,7 @@ class _AuthPageState extends State<AuthPage> {
           'password': password.text,
         });
         final user = Map<String, dynamic>.from(data['user'] as Map);
+        user['accountRestored'] = data['accountRestored'] == true;
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('token', data['token'].toString());
         await prefs.setString('userId', user['_id'].toString());

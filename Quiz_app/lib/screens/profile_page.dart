@@ -19,6 +19,7 @@ class ProfilePage extends StatelessWidget {
     required this.onProfileUpdated,
     required this.onAuth,
     required this.onSignOut,
+    required this.onDeleteAccount,
     required this.onTokenBalanceChanged,
     required this.onTokenBalanceRefresh,
     this.tokenBalance,
@@ -34,6 +35,7 @@ class ProfilePage extends StatelessWidget {
   final Future<void> Function() onProfileUpdated;
   final VoidCallback onAuth;
   final Future<void> Function() onSignOut;
+  final Future<void> Function() onDeleteAccount;
   final ValueChanged<int> onTokenBalanceChanged;
   final Future<void> Function() onTokenBalanceRefresh;
   final int? tokenBalance;
@@ -137,6 +139,21 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           SizedBox(
+            height: 40,
+            child: OutlinedButton.icon(
+              onPressed: signedIn ? () => _confirmAccountDeletion(context, onDeleteAccount) : null,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFB3261E),
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: Color(0xFFB3261E), width: 1.2),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.delete_outline_rounded, size: 17),
+              label: const Text('Delete account', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            ),
+          ),
+          const SizedBox(height: 7),
+          SizedBox(
             height: 38,
             child: OutlinedButton.icon(
               onPressed: signedIn ? onSignOut : onAuth,
@@ -148,6 +165,31 @@ class ProfilePage extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _confirmAccountDeletion(
+  BuildContext context,
+  Future<void> Function() onDeleteAccount,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Delete your account?'),
+      content: const Text('Your account and its data will be scheduled for permanent deletion after 14 days. To cancel and recover your account, sign in again with your password within 14 days. After that, the account and linked quiz data cannot be recovered.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep account')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, true), style: TextButton.styleFrom(foregroundColor: const Color(0xFFB3261E)), child: const Text('Schedule deletion')),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  try {
+    await onDeleteAccount();
+  } catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(QuizApi.userMessage(error))));
+    }
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ads/banner_ad_widget.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import '../purchases/go_premium_page.dart';
 
 const _homeYellow = Color(0xFFFFD43B);
 const _homeBlue = Color(0xFF83BFFF);
@@ -64,6 +65,21 @@ class HomePage extends StatelessWidget {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
+                if (signedIn && !isPremium) ...[
+                  _FeatureCard(
+                    width: featureWidth,
+                    color: const Color(0xFFC5A3FF),
+                    eyebrow: 'EXAMPREP PREMIUM',
+                    title: 'Get more from\nevery study day.',
+                    detail: '125 daily tokens and no banner ads.',
+                    buttonLabel: 'See premium plans',
+                    icon: Icons.workspace_premium_rounded,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const GoPremiumPage()),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 _FeatureCard(
                   width: featureWidth,
                   color: _homeYellow,

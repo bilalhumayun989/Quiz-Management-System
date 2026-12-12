@@ -24,6 +24,14 @@ The chosen ID is set in both `namespace` and `applicationId` in `android/app/bui
 
 Practice smarter with quick quizzes, topic-based learning, and progress tracking.
 
+## Privacy policy
+
+The app does not include an in-app privacy policy page. Google Play still requires a publicly accessible privacy policy URL for the store listing; publish your finalized policy on a website over HTTPS before submitting the app.
+
+## Account deletion
+
+Users can request account deletion from **Profile → Delete account**. Deletion is scheduled for 14 days later. Signing in with the account password during that period cancels deletion and restores access. After 14 days, the server cleanup permanently deletes the account and linked quiz, reward, and purchase records; the account cannot then be recovered.
+
 **Full description**
 
 BroshTech ExamPrep helps learners build knowledge with short, focused quizzes. Explore topics, answer practice questions, review your results, and track your learning progress in one place. Create an account to save your quiz history and continue learning across sessions. ExamPrep is designed for students and anyone who wants a simple way to practice and strengthen what they know.

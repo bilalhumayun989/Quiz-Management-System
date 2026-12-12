@@ -140,7 +140,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _onPurchaseUpdate() {
-    if (PurchaseService.instance.isPremium == true) _refreshUserData();
+    final premiumStatus = PurchaseService.instance.isPremium;
+    if (premiumStatus == null || premiumStatus == isPremium) return;
+    setState(() => isPremium = premiumStatus);
+    unawaited(SharedPreferences.getInstance().then<void>((prefs) async {
+      await prefs.setBool('isPremium', premiumStatus);
+    }));
+    if (signedIn) unawaited(_refreshUserData());
   }
 
   void _setTokenBalance(int balance) {
@@ -163,6 +169,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     });
     await _refreshUserData();
     _scheduleDailyTokenRefresh();
+    if (user['accountRestored'] == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Your account deletion was canceled. Your account has been restored.')),
+      );
+    }
   }
 
   Future<void> _signOut() async {
@@ -186,6 +197,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _deleteAccount() async {
+    await QuizApi.post('/api/auth/delete-account', const {});
+    await _signOut();
+  }
+
   void openTopic(String topic) {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => TopicPreviewPage(
@@ -207,7 +223,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       HomePage(onExplore: () => setState(() => selectedTab = 1), onProgress: () => setState(() => selectedTab = 2), onTopic: openTopic, signedIn: true, userName: userName, stats: dashboardStats, tokenBalance: tokenBalance, isPremium: isPremium),
       TopicListPage(onTopic: openTopic, tokenBalance: tokenBalance),
       ProgressPage(signedIn: true, stats: dashboardStats, history: history, onRefresh: _refreshUserData, tokenBalance: tokenBalance),
-      ProfilePage(signedIn: true, isPremium: isPremium, userId: userId, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, onTokenBalanceChanged: _setTokenBalance, onTokenBalanceRefresh: _refreshUserData, tokenBalance: tokenBalance),
+      ProfilePage(signedIn: true, isPremium: isPremium, userId: userId, userName: userName, profile: profile, stats: dashboardStats, history: history, onProfileUpdated: _refreshUserData, onAuth: () {}, onSignOut: _signOut, onDeleteAccount: _deleteAccount, onTokenBalanceChanged: _setTokenBalance, onTokenBalanceRefresh: _refreshUserData, tokenBalance: tokenBalance),
     ];
 
     return Scaffold(

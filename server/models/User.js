@@ -12,6 +12,7 @@ function mapUser(row) {
     image: row.image,
     isPremium: Boolean(row.is_premium || row.premium_lifetime || (row.premium_expires_at && new Date(row.premium_expires_at) > new Date())),
     premiumExpiresAt: row.premium_expires_at,
+    deletionRequestedAt: row.deletion_requested_at,
     tokenBalance: Number(row.token_balance ?? 50),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
