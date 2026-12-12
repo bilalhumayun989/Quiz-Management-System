@@ -13,11 +13,15 @@ const products = new Map([
 async function updateEntitlement(userId, client = pool) {
   const { rows } = await client.query(
     `SELECT COALESCE(BOOL_OR(active AND purchase_type = 'one_time'), FALSE) AS lifetime,
-            MAX(expires_at) FILTER (WHERE active AND purchase_type = 'subscription') AS expires_at
+            MAX(expires_at) FILTER (WHERE active AND purchase_type = 'subscription') AS expires_at,
+            COALESCE((SELECT is_premium FROM users WHERE id = $1), FALSE) AS admin_premium
        FROM play_purchases WHERE user_id = $1`, [userId]);
   const entitlement = rows[0];
   await client.query('UPDATE users SET premium_lifetime = $2, premium_expires_at = $3 WHERE id = $1', [userId, entitlement.lifetime, entitlement.expires_at]);
-  return { isPremium: Boolean(entitlement.lifetime || (entitlement.expires_at && new Date(entitlement.expires_at) > new Date())), premiumExpiresAt: entitlement.expires_at };
+  return {
+    isPremium: Boolean(entitlement.admin_premium || entitlement.lifetime || (entitlement.expires_at && new Date(entitlement.expires_at) > new Date())),
+    premiumExpiresAt: entitlement.expires_at,
+  };
 }
 
 router.post('/verify', auth, async (req, res) => {

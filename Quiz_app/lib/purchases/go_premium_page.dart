@@ -14,6 +14,7 @@ class GoPremiumPage extends StatefulWidget {
 
 class _GoPremiumPageState extends State<GoPremiumPage> {
   final PurchaseService _purchases = PurchaseService.instance;
+  bool _handledPurchaseSuccess = false;
 
   @override
   void initState() {
@@ -26,8 +27,13 @@ class _GoPremiumPageState extends State<GoPremiumPage> {
     if (!mounted) return;
     setState(() {});
     final message = _purchases.message;
-    if (message != null && message.contains('Premium is active')) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (!_handledPurchaseSuccess && message != null && message.contains('Premium is active')) {
+      _handledPurchaseSuccess = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        Navigator.of(context).maybePop();
+      });
     }
   }
 
